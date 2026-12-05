@@ -10,6 +10,12 @@
 import { type Industry, ruleGroupsFor } from "./industries";
 import { type Severity, WORD_RULES } from "./rules";
 
+/**
+ * Saved with every draft (drafts.checker_version). Bump it when the rules
+ * change in a way that could change a result, so old checks can be told apart.
+ */
+export const CHECKER_VERSION = "1";
+
 /** Google's limit for a review reply. */
 export const MAX_REPLY_LENGTH = 4096;
 
