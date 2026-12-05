@@ -23,9 +23,8 @@ export const site = {
   },
 } as const;
 
-export const earlyAccessHref = `mailto:${site.emails.hello}?subject=${encodeURIComponent(
-  "Early access to Reviewiro",
-)}`;
+/** Where every "Get early access" button goes: the waitlist form. */
+export const earlyAccessHref = "/early-access";
 
 export interface Plan {
   name: string;

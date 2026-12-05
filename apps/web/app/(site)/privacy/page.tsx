@@ -30,6 +30,7 @@ export default function PrivacyPage() {
         <li>Business settings: business type, reply tone, sign-off, business phone number and alert preferences.</li>
         <li>Team details: names and email addresses of teammates you invite.</li>
         <li>Billing details: handled by our payment provider. We don’t store full card numbers.</li>
+        <li>Early-access sign-ups: your email address and, if you add them, your business name and type.</li>
         <li>Messages you send us, such as support emails.</li>
       </ul>
       <h3>Information from Google, when you connect your Business Profile</h3>

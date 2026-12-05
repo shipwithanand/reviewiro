@@ -36,6 +36,7 @@ const tables = {
   approval_tokens: [],
   posted_replies: [],
   audit_log: [],
+  waitlist: [],
 };
 const organizations = { get: (id) => tables.organizations.find((o) => o.id === id) };
 
@@ -227,6 +228,10 @@ function withDefaults(table, row) {
   if (table === "posted_replies") base.state ??= "verifying", base.posted_at ??= now(), base.policy_violation ??= null;
   if (table === "locations") base.is_active ??= true, base.phone ??= null;
   if (table === "members") base.email_alerts ??= true;
+  if (table === "waitlist") {
+    delete base.updated_at;
+    base.business_name ??= null, base.business_type ??= null, base.source ??= null, base.ip_hash ??= null;
+  }
   return base;
 }
 
@@ -348,6 +353,17 @@ async function handleRest(req, res, url) {
         const problem = checkedDraftOrError(row);
         if (problem) return send(res, 400, problem);
       }
+    }
+    // Upserts: on_conflict=<column> with Prefer: resolution=ignore-duplicates
+    // skips rows whose column value is already taken (the waitlist's email).
+    const conflict = url.searchParams.get("on_conflict");
+    if (conflict && (req.headers.prefer ?? "").includes("resolution=ignore-duplicates")) {
+      const fresh = list.filter((row) => !rows.some((r) => r[conflict] === row[conflict]));
+      rows.push(...fresh);
+      return returnRows(req, res, 201, fresh.map((r) => computed(table, r)));
+    }
+    if (table === "waitlist" && list.some((row) => rows.some((r) => r.email === row.email))) {
+      return send(res, 409, { code: "23505", message: "duplicate key value violates unique constraint" });
     }
     if (table === "approvals" && list.some((row) => row.status === "pending" &&
         rows.some((r) => r.review_id === row.review_id && r.status === "pending"))) {
