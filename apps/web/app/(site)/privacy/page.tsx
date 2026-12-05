@@ -51,7 +51,8 @@ export default function PrivacyPage() {
       <h3>Information collected automatically</h3>
       <p>
         Basic technical data such as IP address, browser type and pages visited, used to keep the service
-        secure and working. We don’t use advertising trackers.
+        secure and working. We count page visits with Vercel Web Analytics, which uses no cookies and
+        doesn’t identify you. We don’t use advertising trackers.
       </p>
 
       <h2>2. How we use information</h2>
