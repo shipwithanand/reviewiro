@@ -104,6 +104,27 @@ describe("senders", () => {
     expect(lines.join("")).toContain("http://localhost:3000/approve/x");
   });
 
+  it("never sends while developing with an outbox folder, even with a Resend key", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "outbox-"));
+    const realFetch = globalThis.fetch;
+    const fetch = vi.fn();
+    globalThis.fetch = fetch as unknown as typeof globalThis.fetch;
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      await emailSenderFromEnv({ RESEND_API_KEY: "re_live", EMAIL_OUTBOX_DIR: dir, NODE_ENV: "development" })({
+        to: "a@example.test",
+        subject: "S",
+        html: "<p>x</p>",
+        text: "t",
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+      spy.mockRestore();
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    expect((await readdir(dir)).length).toBeGreaterThan(0);
+  });
+
   it("never falls back to the folder in production", async () => {
     await expect(emailSenderFromEnv({ NODE_ENV: "production" })({ to: "a", subject: "", html: "", text: "" })).rejects.toThrow(
       /RESEND_API_KEY/,

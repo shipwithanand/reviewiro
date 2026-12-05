@@ -20,7 +20,7 @@ import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
 
 const PORT = Number(process.env.FAKE_SUPABASE_PORT ?? 54321);
-const GOOGLE_USER = { email: "priya@maplegrovedental.com", full_name: "Priya Shah" };
+const GOOGLE_USER = { email: "priya@example.com", full_name: "Priya Shah" };
 
 /** @type {Map<string, any>} */ const users = new Map(); // by id
 /** @type {Map<string, string>} */ const pending = new Map(); // token_hash or code → user id

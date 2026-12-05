@@ -76,11 +76,13 @@ function linksIn(text: string): string {
 }
 
 /**
- * Resend when RESEND_API_KEY is set. Otherwise, outside production, the
- * folder sender (EMAIL_OUTBOX_DIR, default ".emails"). In production with no
- * key, sending throws, so a missing key is loud instead of silent.
+ * Outside production, EMAIL_OUTBOX_DIR always wins: emails go to that folder
+ * and are never sent, even if a Resend key is also set. Otherwise Resend when
+ * RESEND_API_KEY is set, else (outside production) the ".emails" folder. In
+ * production with no key, sending throws, so a missing key is loud.
  */
 export function emailSenderFromEnv(env: Record<string, string | undefined> = process.env): EmailSender {
+  if (env.EMAIL_OUTBOX_DIR && env.NODE_ENV !== "production") return createFolderSender({ dir: env.EMAIL_OUTBOX_DIR });
   if (env.RESEND_API_KEY) return createResendSender({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM || undefined });
   if (env.NODE_ENV === "production") {
     return async () => {

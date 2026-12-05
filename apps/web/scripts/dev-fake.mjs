@@ -15,7 +15,10 @@ const env = {
   // reviews, and writes emails to apps/web/.emails instead of sending them.
   APPROVAL_LINK_SECRET: process.env.APPROVAL_LINK_SECRET ?? "dev-only-approval-secret-not-for-production-use",
   REVIEWIRO_SAMPLE_REVIEWS: "1",
-  EMAIL_OUTBOX_DIR: process.env.EMAIL_OUTBOX_DIR ?? ".emails",
+  EMAIL_OUTBOX_DIR: process.env.EMAIL_OUTBOX_DIR || ".emails",
+  // Never send real email from the fake setup, even if .env.local has a
+  // Resend key. A value set here wins over .env.local.
+  RESEND_API_KEY: "",
   NO_PROXY: `localhost,127.0.0.1${process.env.NO_PROXY ? `,${process.env.NO_PROXY}` : ""}`,
 };
 
