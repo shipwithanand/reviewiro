@@ -197,8 +197,8 @@ h1, h2, .demo-hint, .cta-box p { text-wrap: balance; }
 .site-header { background: var(--forest); border-color: rgb(255 255 255 / 0.12); }
 .site-header .logo rect { fill: #2a5c51; }
 .site-header .wordmark,
-.header-nav a { color: #fff; }
-.header-nav a:hover { color: var(--mint); }
+.header-nav a, .header-signin { color: #fff; }
+.header-nav a:hover, .header-signin:hover { color: var(--mint); }
 .site-header .btn, .hero .btn-primary:not(.demo .btn) { background: var(--mint); color: var(--forest); }
 .site-header .btn:hover, .hero .btn-primary:not(.demo .btn):hover { background: #8be3cb; }
 .site-header a:focus-visible, .hero a:focus-visible { outline-color: #fff; }

@@ -74,6 +74,9 @@ p { margin: 0; }
 .header-nav { display: flex; gap: 24px; margin-left: auto; }
 .header-nav a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 14px; }
 .header-nav a:hover { color: var(--teal); }
+.header-actions { display: flex; align-items: center; gap: 16px; }
+.header-signin { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.header-signin:hover { color: var(--teal); }
 
 /* Sections */
 section { padding: 80px 0; }
@@ -201,7 +204,8 @@ section { padding: 80px 0; }
 @media (max-width: 640px) {
   section { padding: 56px 0; }
   .header-row { flex-wrap: wrap; gap: 12px; padding-top: 12px; }
-  .header-row .btn { margin-left: auto; }
+  .header-actions { margin-left: auto; gap: 12px; }
+  .header-actions .btn { padding: 0 12px; font-size: 13px; }
   .header-nav { order: 3; width: 100%; margin: 0 0 8px; gap: 20px; overflow-x: auto; }
   .header-nav a { line-height: 36px; white-space: nowrap; }
   .site-header { position: static; }
