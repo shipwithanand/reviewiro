@@ -155,3 +155,21 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- Reviewiro additions ---
+# Next.js
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# Local env files anywhere in the repo (keep .env.example)
+**/.env
+**/.env.*
+!**/.env.example
