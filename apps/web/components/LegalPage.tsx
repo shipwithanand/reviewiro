@@ -10,10 +10,14 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <main className="container legal">
-      <h1>{title}</h1>
-      <p className="muted">Last updated {updated}</p>
-      {children}
+    <main>
+      <div className="page-top legal-top">
+        <div className="container">
+          <h1>{title}</h1>
+          <p>Last updated {updated}</p>
+        </div>
+      </div>
+      <div className="container legal">{children}</div>
     </main>
   );
 }

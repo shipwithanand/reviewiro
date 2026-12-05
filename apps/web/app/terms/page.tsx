@@ -13,8 +13,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of service" updated={legal.effectiveDate}>
       <p>
-        These terms are an agreement between you (or the business you represent) and {legal.entityName}
-        (“Reviewiro”, “we”, “us”) for using reviewiro.com and the Reviewiro service. By creating an account or
+        These terms are an agreement between you (or the business you represent) and {legal.entityName}{" "}(“Reviewiro”, “we”, “us”) for using reviewiro.com and the Reviewiro service. By creating an account or
         using the service, you agree to them.
       </p>
 

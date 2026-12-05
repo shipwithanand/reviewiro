@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./visuals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 

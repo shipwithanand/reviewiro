@@ -1,5 +1,14 @@
 import type { Metadata } from "next";
+import { Street } from "@/components/Shop";
+import type { ShopKind } from "@/lib/samples";
 import { earlyAccessHref, plans } from "@/lib/site";
+
+const planShops: Record<string, ShopKind[]> = {
+  Free: ["shop"],
+  Friendly: ["cafe"],
+  Protected: ["dental"],
+  Group: ["vet", "law", "salon"],
+};
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -24,20 +33,23 @@ const pricingFaqs = [
 export default function PricingPage() {
   return (
     <main>
-      <div className="container page-hero">
-        <p className="label">Pricing</p>
-        <h1 style={{ marginTop: 8 }}>Simple pricing, per location.</h1>
-        <p>
-          Every paid plan starts with a 14-day free trial, no card needed. One bad reply can cost
-          thousands. Reviewiro costs less than a lunch out.
-        </p>
+      <div className="page-top pricing-top">
+        <div className="container page-hero">
+          <p className="label">Pricing</p>
+          <h1 style={{ marginTop: 8 }}>Simple pricing, per location.</h1>
+          <p>
+            Every paid plan starts with a 14-day free trial, no card needed. One bad reply can cost
+            thousands. Reviewiro costs less than a lunch out.
+          </p>
+        </div>
       </div>
 
-      <section style={{ paddingTop: 24 }}>
+      <section className="pricing-plans">
         <div className="container plans">
           {plans.map((plan) => (
             <div className={`card plan${plan.highlight ? " plan-highlight" : ""}`} key={plan.name}>
               {plan.highlight && <span className="plan-badge">Best for practices</span>}
+              <Street kinds={planShops[plan.name] ?? []} />
               <h3>{plan.name}</h3>
               <p className="for">{plan.forWho}</p>
               <p className="price">{plan.price}</p>
