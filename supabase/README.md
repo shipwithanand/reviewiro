@@ -7,6 +7,7 @@ SQL migrations live in `migrations/` and run in filename order.
 | `20261205000100_core_schema.sql` | Tables, statuses, constraints and the approval-link function |
 | `20261205000200_row_level_security.sql` | Grants and row-level security policies |
 | `20261205000300_onboarding.sql` | `organizations.onboarding_completed_at` and `create_organization()` for sign-up |
+| `20261205000600_service_role_grants.sql` | Table access for the server (`service_role`), which new Supabase projects no longer grant by default |
 
 ## Tables
 
