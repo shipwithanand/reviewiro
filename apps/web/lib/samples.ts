@@ -1,5 +1,7 @@
 /** Sample reviews and replies for the demos. Every reply must pass checkReply(); see samples.test.ts. */
 
+import type { Industry } from "@reviewiro/core";
+
 export type ReviewPart = string | { private: string };
 
 export interface DemoReview {
@@ -11,6 +13,7 @@ export interface DemoReview {
   safeTag: string;
   leftOut: string;
   pack: "strict" | "friendly";
+  industry: Industry;
 }
 
 export const safeDentalReply =
@@ -26,6 +29,7 @@ export const demoReviews: DemoReview[] = [
     safeTag: "Privacy-safe",
     leftOut: "Left out: treatment",
     pack: "strict",
+    industry: "dental",
   },
   {
     business: "Maple Grove Dental",
@@ -37,6 +41,7 @@ export const demoReviews: DemoReview[] = [
     safeTag: "Privacy-safe",
     leftOut: "Left out: treatment, bill",
     pack: "strict",
+    industry: "dental",
   },
   {
     business: "Corner Table Cafe",
@@ -48,6 +53,7 @@ export const demoReviews: DemoReview[] = [
     safeTag: "Good to go",
     leftOut: "Friendly rules",
     pack: "friendly",
+    industry: "restaurant",
   },
 ];
 
@@ -57,6 +63,7 @@ export interface ShopSample {
   kind: ShopKind;
   label: string;
   pack: "strict" | "friendly";
+  industry: Industry;
   review: string;
   reply: string;
   leftOut: string;
@@ -67,6 +74,7 @@ export const shops: ShopSample[] = [
     kind: "dental",
     label: "Dental",
     pack: "strict",
+    industry: "dental",
     review: "My new veneers look amazing!",
     reply: "What a lovely message, thank you! We’re proud of our team and so happy to read this.",
     leftOut: "the veneers",
@@ -75,6 +83,7 @@ export const shops: ShopSample[] = [
     kind: "vet",
     label: "Vet",
     pack: "strict",
+    industry: "vet",
     review: "They took such good care of Biscuit after his surgery.",
     reply: "Thank you for these kind words. Our whole team loves animals, and this means a lot to us.",
     leftOut: "the surgery",
@@ -83,6 +92,7 @@ export const shops: ShopSample[] = [
     kind: "law",
     label: "Law",
     pack: "strict",
+    industry: "law",
     review: "Got me a great settlement after my accident.",
     reply: "Thank you for taking the time to write this. Our team works hard every day, and we appreciate it.",
     leftOut: "the case and the settlement",
@@ -91,6 +101,7 @@ export const shops: ShopSample[] = [
     kind: "cafe",
     label: "Restaurant",
     pack: "friendly",
+    industry: "restaurant",
     review: "Cozy spot, but my soup was cold.",
     reply: "Thanks for the honest note, and sorry about the soup! We hope you’ll give us another try.",
     leftOut: "a free meal for a better review",
@@ -99,6 +110,7 @@ export const shops: ShopSample[] = [
     kind: "shop",
     label: "Retail",
     pack: "friendly",
+    industry: "retail",
     review: "Found the perfect birthday gift here.",
     reply: "That makes us so happy! Thank you for shopping with us, and happy birthday to the lucky person.",
     leftOut: "a coupon link",
@@ -107,6 +119,7 @@ export const shops: ShopSample[] = [
     kind: "salon",
     label: "Salon",
     pack: "friendly",
+    industry: "services",
     review: "Love my new haircut!",
     reply: "We love hearing that! Thank you for stopping by, and enjoy the new look.",
     leftOut: "a promo for next time",

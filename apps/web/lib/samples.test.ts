@@ -3,8 +3,8 @@ import { checkReply } from "@reviewiro/core";
 import { demoReviews, shops } from "./samples";
 
 describe("sample replies on the website", () => {
-  it.each([...demoReviews, ...shops])("passes checkReply: $reply", ({ reply, pack }) => {
-    expect(checkReply(reply, { pack })).toEqual({ ok: true, issues: [] });
+  it.each([...demoReviews, ...shops])("passes checkReply: $reply", ({ reply, industry }) => {
+    expect(checkReply(reply, { industry })).toEqual({ ok: true, issues: [] });
   });
 
   it("never repeats a private word from the review", () => {
