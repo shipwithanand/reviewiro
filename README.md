@@ -10,6 +10,7 @@ Reviewiro: privacy-safe Google review replies for local businesses, approved in 
 | `packages/core` | Rule packs and `checkReply()`, draft prompts, approval tokens, encryption |
 | `packages/google` | Google Business Profile client |
 | `packages/email` | Resend sender and email templates |
+| `packages/db` | TypeScript types for the database |
 | `supabase/migrations` | Database schema with row-level security |
 
 Every reply, from the AI or a person, must pass `checkReply()` from `@reviewiro/core` before posting.
@@ -24,5 +25,6 @@ cp .env.example apps/web/.env.local   # fill in values; never commit them
 npm run dev        # starts apps/web on http://localhost:3000
 npm test           # runs package tests
 npm run typecheck
+npm run test:db    # database tests on a throwaway local Postgres (needs Postgres 15+)
 npm run build
 ```
