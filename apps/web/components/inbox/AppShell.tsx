@@ -1,7 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
-import { site } from "@/lib/site";
+
+export type AppSection = "reviews" | "settings" | "help";
+
+const SECTIONS: { id: AppSection; label: string; href: string }[] = [
+  { id: "reviews", label: "Reviews", href: "/inbox" },
+  { id: "settings", label: "Settings", href: "/settings" },
+  { id: "help", label: "Help", href: "/help" },
+];
 
 function initials(name: string): string {
   const parts = name.trim().split(/[\s@._-]+/).filter(Boolean);
@@ -12,12 +19,12 @@ function initials(name: string): string {
 export function AppShell({
   businessName,
   userName,
-  isOwner,
+  active = "reviews",
   children,
 }: {
   businessName: string;
   userName: string;
-  isOwner: boolean;
+  active?: AppSection;
   children: ReactNode;
 }) {
   return (
@@ -28,11 +35,11 @@ export function AppShell({
             <Logo />
           </Link>
           <nav className="app-nav" aria-label="Main">
-            <Link href="/inbox" aria-current="page">
-              Reviews
-            </Link>
-            {isOwner && <Link href="/onboarding/replies">Settings</Link>}
-            <a href={`mailto:${site.emails.support}`}>Help</a>
+            {SECTIONS.map((section) => (
+              <Link key={section.id} href={section.href} aria-current={section.id === active ? "page" : undefined}>
+                {section.label}
+              </Link>
+            ))}
           </nav>
           <div className="app-who">
             <span className="app-biz">{businessName}</span>

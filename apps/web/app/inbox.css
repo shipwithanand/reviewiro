@@ -213,3 +213,76 @@
   .replied td.reply-cell { grid-column: 1 / -1; }
   .replied td:nth-child(5) { display: none; }
 }
+
+/* ─── Settings and Help ────────────────────────────────────────────────── */
+.page-wrap section:not([class]) { padding: 0; }
+.page-wrap { max-width: 880px; margin: 0 auto; padding-top: 12px; }
+.page-title { font-size: 32px; line-height: 40px; }
+.page-lead { margin-top: 6px; color: var(--ink-muted); }
+.settings-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-top: 20px; }
+.settings-head { margin-bottom: 18px; }
+.settings-head h2 { font-size: 20px; line-height: 28px; }
+.settings-head p { margin-top: 2px; font-size: 14px; line-height: 20px; }
+.settings-choices { margin-top: 20px; }
+.settings-choices legend { grid-column: 1 / -1; padding: 0; margin-bottom: 8px; }
+.settings-tones { grid-template-columns: 1fr; gap: 8px; }
+.settings-rules { margin-top: 12px; }
+.settings-notice {
+  margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 20px;
+  background: #fff8e6; border: 1px solid #f1dfae; color: #6b4e00;
+}
+.settings-save { display: flex; align-items: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
+.settings-saved { font-size: 14px; font-weight: 600; color: var(--teal); }
+.settings-split { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.settings-preview { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.settings-preview .preview-review { margin-top: 0; background: var(--card); }
+.settings-card .summary { margin-top: 0; }
+
+.help-h { font-size: 20px; line-height: 28px; margin-top: 32px; }
+.help-steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.help-steps li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 6px; align-content: start; font-size: 14px; line-height: 20px; }
+.help-steps strong { font-size: 16px; line-height: 22px; }
+.help-num { width: 30px; height: 30px; border-radius: 50%; background: var(--forest); color: var(--mint); display: grid; place-items: center; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.help-rules { margin-top: 28px; }
+.help-rule-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 16px; }
+.help-q-list { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.help-q + .help-q { border-top: 1px solid var(--line); }
+.help-q summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  min-height: 56px; padding: 14px 20px; font-weight: 600; font-size: 16px; line-height: 22px;
+}
+.help-q summary::-webkit-details-marker { display: none; }
+.help-q summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--teal); flex-shrink: 0; }
+.help-q[open] summary::after { content: "–"; }
+.help-q summary:hover { background: var(--bg); }
+.help-q summary:focus-visible { outline: 3px solid var(--teal-soft); outline-offset: -3px; }
+.help-q-body { padding: 0 20px 18px; font-size: 15px; line-height: 23px; color: var(--ink); display: grid; gap: 10px; }
+.help-contact {
+  margin-top: 28px; background: var(--forest); color: #fff; border-radius: 16px; padding: 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.help-contact h2 { color: #fff; font-size: 20px; line-height: 28px; }
+.help-contact p { color: #cfe5dd; margin-top: 4px; font-size: 15px; line-height: 22px; max-width: 460px; }
+.help-legal { margin-top: 20px; font-size: 13px; text-align: center; }
+
+@media (max-width: 900px) {
+  .settings-split { grid-template-columns: 1fr; }
+  .settings-tones { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .page-title { font-size: 26px; line-height: 34px; }
+  .settings-card { padding: 18px 16px; margin-top: 16px; }
+  .settings-save .btn { flex: 1; }
+  .help-steps { grid-template-columns: 1fr; }
+  .help-rule-cols { grid-template-columns: 1fr; gap: 16px; }
+  .help-q summary { padding: 14px 16px; }
+  .help-q-body { padding: 0 16px 16px; }
+  .help-contact .btn { width: 100%; }
+  .summary div { flex-direction: column; gap: 2px; }
+  .summary dd { text-align: left; }
+}
+@media (max-width: 380px) {
+  .app-top-row { gap: 12px; padding: 0 12px; }
+  .app-nav { gap: 12px; }
+  .app-nav a { font-size: 13px; }
+}

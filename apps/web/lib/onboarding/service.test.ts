@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { RepliesInput } from "./forms";
-import { type OnboardingStore, type OrganizationPatch, saveBusiness, saveReplies, type SignedInUser } from "./service";
+import {
+  type OnboardingStore,
+  type OrganizationPatch,
+  saveAlerts,
+  saveBusiness,
+  saveReplies,
+  saveReplyStyle,
+  type SignedInUser,
+} from "./service";
 import type { OnboardingState } from "./steps";
 
 /** In-memory stand-in for the database. */
@@ -101,3 +109,42 @@ describe("step 2: replies", () => {
     expect(await saveReplies(store, { ...priya, id: "u2" }, replies)).toEqual({ ok: false, reason: "not_owner" });
   });
 });
+
+describe("settings page", () => {
+  const done = { orgId: "org-1", role: "owner" as const, businessType: "dental" as const, completed: true };
+
+  it("lets the owner change how replies sound without touching alerts or setup", async () => {
+    store.states.set("u1", { ...done });
+    store.orgs.set("org-1", { name: "Maple", onboarding_completed_at: "2026-12-01T00:00:00Z" });
+    store.alerts.set("org-1:u1", false);
+    const result = await saveReplyStyle(store, priya, { tone: "brief", signOff: null, phone: null });
+    expect(result).toEqual({ ok: true, orgId: "org-1" });
+    expect(store.orgs.get("org-1")).toMatchObject({
+      tone: "brief",
+      sign_off: null,
+      phone: null,
+      onboarding_completed_at: "2026-12-01T00:00:00Z",
+    });
+    expect(store.alerts.get("org-1:u1")).toBe(false);
+    expect(store.auditLog).toEqual([]);
+  });
+
+  it("doesn't let a teammate change how replies sound", async () => {
+    store.states.set("u2", { ...done, role: "approver" });
+    const result = await saveReplyStyle(store, { ...priya, id: "u2" }, { tone: "brief", signOff: null, phone: null });
+    expect(result).toEqual({ ok: false, reason: "not_owner" });
+    expect(store.orgs.size).toBe(0);
+  });
+
+  it("lets anyone on the team turn their own email alerts on or off", async () => {
+    store.states.set("u2", { ...done, role: "suggester" });
+    expect(await saveAlerts(store, { ...priya, id: "u2" }, false)).toEqual({ ok: true, orgId: "org-1" });
+    expect(store.alerts.get("org-1:u2")).toBe(false);
+    expect(store.alerts.has("org-1:u1")).toBe(false);
+  });
+
+  it("needs an organization before saving alerts", async () => {
+    expect(await saveAlerts(store, priya, true)).toEqual({ ok: false, reason: "business_first" });
+  });
+});
+

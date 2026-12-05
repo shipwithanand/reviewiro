@@ -59,7 +59,7 @@ export default async function InboxPage({
   const approver = canApprove(state.role);
 
   return (
-    <AppShell businessName={data.org.name} userName={user.displayName ?? user.email} isOwner={state.role === "owner"}>
+    <AppShell businessName={data.org.name} userName={user.displayName ?? user.email}>
       <div className="inbox-wrap">
         {message && (
           <p className={`flash flash-${message.tone}`} role="status">
