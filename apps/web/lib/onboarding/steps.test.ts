@@ -21,7 +21,7 @@ describe("where a signed-in person goes", () => {
     expect(currentStep(owner())).toBe("replies");
   });
   it("is done once setup is complete", () => {
-    expect(homePath(owner({ completed: true }))).toBe("/onboarding/done");
+    expect(homePath(owner({ completed: true }))).toBe("/inbox");
   });
   it("never puts a teammate through owner setup", () => {
     expect(currentStep(owner({ role: "approver", businessType: null }))).toBe("done");

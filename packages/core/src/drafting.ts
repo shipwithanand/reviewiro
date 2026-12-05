@@ -229,10 +229,22 @@ export const DEFAULT_MAX_ATTEMPTS = 3;
 
 export async function draftReply(options: DraftReplyOptions): Promise<DraftOutcome> {
   const { review, business, model } = options;
-  const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
+  return runDraftLoop(buildDraftPrompt(review, business), business, model, options.maxAttempts);
+}
+
+/**
+ * Asks the model, checks the answer, and asks for a rewrite while the checker
+ * blocks it. Shared by first drafts and safe versions of an owner's edit.
+ */
+export async function runDraftLoop(
+  request: DraftRequest,
+  business: BusinessInput,
+  model: DraftModel,
+  maxAttemptsOption?: number,
+): Promise<DraftOutcome> {
+  const maxAttempts = Math.max(1, maxAttemptsOption ?? DEFAULT_MAX_ATTEMPTS);
   const checkOptions = { industry: business.industry, business: businessDetails(business) };
 
-  const request = buildDraftPrompt(review, business);
   const messages = [...request.messages];
   const attempts: DraftAttempt[] = [];
 
@@ -282,7 +294,8 @@ export function cleanDraft(raw: string): string {
   return text;
 }
 
-function businessDetails(business: BusinessInput): BusinessDetails {
+/** The checker's view of a business: its own phone and team names. */
+export function businessDetails(business: BusinessInput): BusinessDetails {
   return {
     phones: business.phone?.trim() ? [business.phone.trim()] : [],
     staffNames: business.staffNames ?? [],

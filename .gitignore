@@ -173,3 +173,6 @@ supabase/.env
 **/.env
 **/.env.*
 !**/.env.example
+
+# Emails written while developing (apps/web/.emails)
+.emails/

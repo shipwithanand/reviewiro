@@ -609,6 +609,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_reply: {
+        Args: {
+          p_draft_id: string
+          p_org_id: string
+          p_review_id: string
+          p_user_id: string
+          p_via: Database["public"]["Enums"]["decision_channel"]
+        }
+        Returns: string | null
+      }
       consume_approval_token: {
         Args: { p_token_hash: string }
         Returns: Database["public"]["Tables"]["approval_tokens"]["Row"][]
@@ -635,7 +645,7 @@ export type Database = {
       plan: "free" | "friendly" | "protected" | "group"
       posted_reply_state: "verifying" | "live" | "held" | "removed"
       reply_tone: "warm" | "professional" | "brief"
-      review_status: "needs_reply" | "awaiting_approval" | "posted" | "live" | "held" | "skipped" | "had_reply"
+      review_status: "needs_reply" | "awaiting_approval" | "approved" | "posted" | "live" | "held" | "skipped" | "had_reply"
     }
     CompositeTypes: {
       [_ in never]: never

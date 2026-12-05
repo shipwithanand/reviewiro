@@ -10,8 +10,10 @@
  * http://localhost:3000 pointed at it. Email sign-in links are printed here
  * instead of being emailed. "Continue with Google" signs in a sample owner.
  *
- * It answers only the requests the app makes today. When the app starts
- * reading something new, add it here or use a real Supabase project.
+ * Tables are plain arrays with a small PostgREST in front, and the database
+ * functions the app calls (create_organization, approve_reply,
+ * consume_approval_token) are copied in JavaScript. The real rules are
+ * tested against Postgres in supabase/tests.
  */
 
 import { createServer } from "node:http";
@@ -23,9 +25,19 @@ const GOOGLE_USER = { email: "priya@maplegrovedental.com", full_name: "Priya Sha
 /** @type {Map<string, any>} */ const users = new Map(); // by id
 /** @type {Map<string, string>} */ const pending = new Map(); // token_hash or code → user id
 const lastLinks = new Map(); // email → link
-const organizations = new Map();
-const members = [];
-const auditLog = [];
+const tables = {
+  organizations: [],
+  members: [],
+  google_connections: [],
+  locations: [],
+  reviews: [],
+  drafts: [],
+  approvals: [],
+  approval_tokens: [],
+  posted_replies: [],
+  audit_log: [],
+};
+const organizations = { get: (id) => tables.organizations.find((o) => o.id === id) };
 
 const now = () => new Date().toISOString();
 const b64url = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -81,27 +93,65 @@ function send(res, status, data, headers = {}) {
   res.end(data === undefined ? "" : JSON.stringify(data));
 }
 
-/** PostgREST filters: ?col=eq.value */
-function filters(url) {
-  const out = {};
+// ─── A small in-memory PostgREST ─────────────────────────────────────────
+// Understands what the app sends: eq/neq/in/is filters, order, limit,
+// Prefer: return=representation, and single-row (object) responses.
+
+const RESERVED = new Set(["select", "order", "limit", "offset", "on_conflict", "columns"]);
+
+function parseFilters(url) {
+  const out = [];
   for (const [key, value] of url.searchParams) {
-    if (value.startsWith("eq.")) out[key] = value.slice(3);
+    if (RESERVED.has(key)) continue;
+    const dot = value.indexOf(".");
+    out.push({ key, op: value.slice(0, dot), arg: value.slice(dot + 1) });
   }
   return out;
 }
 
-const matches = (row, where) => Object.entries(where).every(([key, value]) => String(row[key]) === value);
-
-function memberRow(member) {
-  const org = organizations.get(member.org_id);
-  return { ...member, organizations: org ? { ...org } : null };
+function matchOne(row, { key, op, arg }) {
+  const value = row[key];
+  if (op === "eq") return String(value) === arg;
+  if (op === "neq") return String(value) !== arg;
+  if (op === "is") return arg === "null" ? value === null || value === undefined : String(value) === arg;
+  if (op === "in") {
+    const list = arg.replace(/^\(|\)$/g, "").split(",").map((v) => v.replace(/^"|"$/g, ""));
+    return list.includes(String(value));
+  }
+  if (op === "gte") return String(value) >= arg;
+  if (op === "lte") return String(value) <= arg;
+  return true;
 }
+
+const matchesAll = (row, list) => list.every((f) => matchOne(row, f));
 
 function reply(req, res, rows) {
   const wantsOne = (req.headers.accept ?? "").includes("vnd.pgrst.object");
   if (!wantsOne) return send(res, 200, rows);
   if (rows.length !== 1) return send(res, 406, { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" });
   return send(res, 200, rows[0]);
+}
+
+function sortAndLimit(rows, url) {
+  let out = [...rows];
+  const order = url.searchParams.get("order");
+  if (order) {
+    const keys = order.split(",").map((part) => {
+      const [col, dir] = part.split(".");
+      return { col, desc: dir === "desc" };
+    });
+    out.sort((a, b) => {
+      for (const { col, desc } of keys) {
+        if (a[col] === b[col]) continue;
+        const cmp = String(a[col] ?? "") < String(b[col] ?? "") ? -1 : 1;
+        return desc ? -cmp : cmp;
+      }
+      return 0;
+    });
+  }
+  const limit = Number(url.searchParams.get("limit"));
+  if (limit) out = out.slice(0, limit);
+  return out;
 }
 
 async function handleAuth(req, res, url) {
@@ -164,72 +214,170 @@ async function handleAuth(req, res, url) {
   return send(res, 404, { message: `fake-supabase: no auth route for ${req.method} ${path}` });
 }
 
-async function handleRest(req, res, url) {
-  const path = url.pathname.replace("/rest/v1", "");
-  const where = filters(url);
+/** Column defaults the database would fill in. */
+function withDefaults(table, row) {
+  const base = { id: randomUUID(), created_at: now(), updated_at: now(), ...row };
+  if (table === "reviews") base.status ??= "needs_reply", base.existing_reply_risky ??= false, base.existing_reply ??= null;
+  if (table === "approvals") {
+    base.status ??= "pending";
+    base.expires_at ??= new Date(Date.now() + 864e5).toISOString();
+    base.decided_by ??= null, base.decided_via ??= null, base.decided_at ??= null, base.note ??= null;
+  }
+  if (table === "approval_tokens") base.used_at ??= null, base.expires_at ??= new Date(Date.now() + 864e5).toISOString();
+  if (table === "posted_replies") base.state ??= "verifying", base.posted_at ??= now(), base.policy_violation ??= null;
+  if (table === "locations") base.is_active ??= true, base.phone ??= null;
+  if (table === "members") base.email_alerts ??= true;
+  return base;
+}
 
-  if (path === "/rpc/create_organization" && req.method === "POST") {
-    const input = await body(req);
-    const existing = members.find((m) => m.user_id === input.p_user_id);
-    if (existing) return send(res, 200, existing.org_id);
-    const org = {
-      id: randomUUID(),
+/** Generated columns, worked out on read like the database does. */
+function computed(table, row) {
+  if (table === "reviews") {
+    const s = row.status;
+    const tab =
+      s === "needs_reply" || s === "awaiting_approval" ? "needs_reply"
+      : s === "held" || (s === "had_reply" && row.existing_reply_risky) ? "needs_fix"
+      : ["approved", "posted", "live", "had_reply"].includes(s) ? "replied"
+      : null;
+    return { ...row, inbox_tab: tab };
+  }
+  if (table === "members" && row.org_id) return { ...row, organizations: organizations.get(row.org_id) ?? null };
+  return row;
+}
+
+/** The checker backstop: require_checked_draft(). */
+function checkedDraftOrError(row) {
+  const draft = tables.drafts.find((d) => d.id === row.draft_id);
+  if (!draft?.check_passed) return { code: "23514", message: "Draft did not pass checkReply()" };
+  return null;
+}
+
+function returnRows(req, res, status, rows) {
+  const wantsRows = (req.headers.prefer ?? "").includes("return=representation");
+  if (!wantsRows) return send(res, status === 200 ? 204 : status);
+  return reply(req, res, rows);
+}
+
+const RPC = {
+  create_organization(input) {
+    const existing = tables.members.find((m) => m.user_id === input.p_user_id);
+    if (existing) return existing.org_id;
+    const org = withDefaults("organizations", {
       name: input.p_name.trim(),
       business_type: input.p_business_type,
       tone: "warm",
       sign_off: null,
       phone: null,
       onboarding_completed_at: null,
-      created_at: now(),
-    };
-    organizations.set(org.id, org);
-    members.push({
-      id: randomUUID(),
+    });
+    tables.organizations.push(org);
+    tables.members.push(withDefaults("members", {
       org_id: org.id,
       user_id: input.p_user_id,
       role: "owner",
       display_name: input.p_display_name || null,
       email: input.p_email.trim().toLowerCase(),
-      email_alerts: true,
-      created_at: now(),
-    });
-    auditLog.push({ org_id: org.id, action: "organization.created" });
-    return send(res, 200, org.id);
-  }
+    }));
+    tables.audit_log.push({ org_id: org.id, action: "organization.created" });
+    return org.id;
+  },
 
-  if (path === "/members") {
-    const rows = members.filter((m) => matches(m, where));
-    if (req.method === "GET") return reply(req, res, rows.map(memberRow));
-    if (req.method === "PATCH") {
-      const patch = await body(req);
-      for (const row of rows) Object.assign(row, patch);
-      return send(res, 204);
+  consume_approval_token({ p_token_hash }) {
+    const token = tables.approval_tokens.find((t) => t.token_hash === p_token_hash);
+    if (!token || token.used_at || new Date(token.expires_at) <= new Date()) return [];
+    token.used_at = now();
+    return [token];
+  },
+
+  approve_reply({ p_org_id, p_review_id, p_draft_id, p_user_id, p_via }) {
+    const review = tables.reviews.find((r) => r.id === p_review_id && r.org_id === p_org_id);
+    if (!review) throw Object.assign(new Error("Review not found"), { code: "P0002" });
+    if (["approved", "posted", "live"].includes(review.status)) return null;
+    const draft = tables.drafts.find((d) => d.id === p_draft_id && d.review_id === p_review_id);
+    if (!draft) throw Object.assign(new Error("Draft is not for this review"), { code: "23503" });
+    if (!draft.check_passed) throw Object.assign(new Error("Draft did not pass checkReply()"), { code: "23514" });
+
+    for (const a of tables.approvals) {
+      if (a.review_id === p_review_id && a.status === "pending" && a.draft_id !== p_draft_id) {
+        a.status = "expired";
+        a.note = "Replaced by a newer reply";
+      }
+    }
+    const decided = { status: "approved", decided_by: p_user_id, decided_via: p_via, decided_at: now() };
+    let approval = tables.approvals.find((a) => a.review_id === p_review_id && a.draft_id === p_draft_id && a.status === "pending");
+    if (approval) Object.assign(approval, decided);
+    else {
+      approval = withDefaults("approvals", { org_id: p_org_id, review_id: p_review_id, draft_id: p_draft_id, requested_by: p_user_id, ...decided });
+      tables.approvals.push(approval);
+    }
+    const ids = new Set(tables.approvals.filter((a) => a.review_id === p_review_id).map((a) => a.id));
+    for (const t of tables.approval_tokens) if (!t.used_at && ids.has(t.approval_id)) t.used_at = now();
+    review.status = "approved";
+    tables.audit_log.push({ org_id: p_org_id, action: "approval.approved", actor_kind: p_via === "email" ? "email_link" : "user" });
+    return approval.id;
+  },
+};
+
+async function handleRest(req, res, url) {
+  const path = url.pathname.replace("/rest/v1", "");
+
+  if (path.startsWith("/rpc/") && req.method === "POST") {
+    const fn = RPC[path.slice(5)];
+    if (!fn) return send(res, 404, { message: `fake-supabase: no rpc ${path}` });
+    try {
+      return send(res, 200, fn(await body(req)));
+    } catch (error) {
+      return send(res, 400, { code: error.code ?? "P0001", message: error.message });
     }
   }
 
-  if (path === "/organizations") {
-    const rows = [...organizations.values()].filter((o) => matches(o, where));
-    if (req.method === "GET") return reply(req, res, rows);
-    if (req.method === "PATCH") {
-      const patch = await body(req);
-      for (const row of rows) Object.assign(row, patch);
-      return send(res, 204);
+  const table = path.slice(1);
+  const rows = tables[table];
+  if (!rows) return send(res, 404, { message: `fake-supabase: no table ${table}` });
+  const where = parseFilters(url);
+
+  if (req.method === "GET") {
+    return reply(req, res, sortAndLimit(rows.filter((r) => matchesAll(r, where)), url).map((r) => computed(table, r)));
+  }
+
+  if (req.method === "POST") {
+    const input = await body(req);
+    const list = (Array.isArray(input) ? input : [input]).map((row) => withDefaults(table, row));
+    if (table === "approvals" || table === "posted_replies") {
+      for (const row of list) {
+        const problem = checkedDraftOrError(row);
+        if (problem) return send(res, 400, problem);
+      }
     }
+    if (table === "approvals" && list.some((row) => row.status === "pending" &&
+        rows.some((r) => r.review_id === row.review_id && r.status === "pending"))) {
+      return send(res, 409, { code: "23505", message: "only one pending approval per review" });
+    }
+    rows.push(...list);
+    return returnRows(req, res, 201, list.map((r) => computed(table, r)));
   }
 
-  if (path === "/audit_log" && req.method === "POST") {
-    auditLog.push(await body(req));
-    return send(res, 201);
+  if (req.method === "PATCH") {
+    const patch = await body(req);
+    const hit = rows.filter((r) => matchesAll(r, where));
+    for (const row of hit) Object.assign(row, patch, { updated_at: now() });
+    return returnRows(req, res, 200, hit.map((r) => computed(table, r)));
   }
 
-  return send(res, 404, { message: `fake-supabase: no rest route for ${req.method} ${path}` });
+  if (req.method === "DELETE") {
+    const keep = rows.filter((r) => !matchesAll(r, where));
+    tables[table] = keep;
+    return send(res, 204);
+  }
+
+  return send(res, 405, { message: `fake-supabase: ${req.method} not supported` });
 }
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
   try {
     if (url.pathname === "/__last-link") return send(res, 200, { link: lastLinks.get(url.searchParams.get("email")) ?? null });
-    if (url.pathname === "/__state") return send(res, 200, { organizations: [...organizations.values()], members, auditLog });
+    if (url.pathname === "/__state") return send(res, 200, tables);
     if (url.pathname.startsWith("/auth/v1")) return await handleAuth(req, res, url);
     if (url.pathname.startsWith("/rest/v1")) return await handleRest(req, res, url);
     send(res, 404, { message: "fake-supabase: unknown path" });
