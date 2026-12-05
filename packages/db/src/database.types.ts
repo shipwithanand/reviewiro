@@ -604,6 +604,36 @@ export type Database = {
           },
         ]
       }
+      waitlist: {
+        Row: {
+          business_name: string | null
+          business_type: Database["public"]["Enums"]["business_type"] | null
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string | null
+          source: string | null
+        }
+        Insert: {
+          business_name?: string | null
+          business_type?: Database["public"]["Enums"]["business_type"] | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash?: string | null
+          source?: string | null
+        }
+        Update: {
+          business_name?: string | null
+          business_type?: Database["public"]["Enums"]["business_type"] | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string | null
+          source?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

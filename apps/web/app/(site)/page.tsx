@@ -6,8 +6,8 @@ import { InView } from "@/components/InView";
 import { Street } from "@/components/Shop";
 import { StepArt } from "@/components/StepArt";
 import { StreetPicker } from "@/components/StreetPicker";
+import { WaitlistForm } from "@/components/WaitlistForm";
 import { safeDentalReply } from "@/lib/samples";
-import { earlyAccessHref } from "@/lib/site";
 
 const steps = [
   {
@@ -90,7 +90,7 @@ export default function Home() {
               rules for your business, and sends it to you to approve with one tap.
             </p>
             <div className="hero-ctas">
-              <a className="btn btn-primary" href={earlyAccessHref}>
+              <a className="btn btn-primary" href="#early-access">
                 Get early access
               </a>
               <a className="btn btn-ghost" href="#how-it-works">
@@ -224,9 +224,9 @@ export default function Home() {
           <div className="cta-box">
             <h2>Win more local customers, one review at a time.</h2>
             <p>Reviewiro is opening to a small group of businesses first. Want in?</p>
-            <a className="btn btn-mint" href={earlyAccessHref}>
-              Get early access
-            </a>
+            <div id="early-access">
+              <WaitlistForm source="home" tone="dark" />
+            </div>
             <p style={{ fontSize: 14 }}>
               Or see <Link href="/pricing" style={{ color: "#5FD3B4" }}>pricing</Link>.
             </p>

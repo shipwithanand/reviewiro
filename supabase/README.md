@@ -8,6 +8,7 @@ SQL migrations live in `migrations/` and run in filename order.
 | `20261205000200_row_level_security.sql` | Grants and row-level security policies |
 | `20261205000300_onboarding.sql` | `organizations.onboarding_completed_at` and `create_organization()` for sign-up |
 | `20261205000600_service_role_grants.sql` | Table access for the server (`service_role`), which new Supabase projects no longer grant by default |
+| `20261205000700_waitlist.sql` | The early-access waitlist from the website. Server only |
 
 ## Tables
 
@@ -24,6 +25,7 @@ SQL migrations live in `migrations/` and run in filename order.
 | `approval_tokens` | Hashes of one-tap approval links. Single use, 24 hours at most |
 | `posted_replies` | What was sent to Google and whether it went live or was held |
 | `audit_log` | Append-only history of who did what |
+| `waitlist` | Early-access sign-ups from the website: email, and optionally business name and type. The browser has no access at all |
 
 `reviews.inbox_tab` works out the inbox tab (`needs_reply`, `replied`, `needs_fix`) from the status, so web and mobile always agree.
 

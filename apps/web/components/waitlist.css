@@ -1,0 +1,81 @@
+/* The early-access form. Brand tokens come from globals.css. */
+.waitlist { text-align: left; max-width: 560px; margin: 0 auto; }
+.waitlist-field { display: grid; gap: 6px; }
+.waitlist-field + .waitlist-row, .waitlist-row + .waitlist-message { margin-top: 16px; }
+.waitlist-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; margin-top: 16px; }
+.waitlist label { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--ink); }
+.waitlist-optional { font-weight: 400; color: var(--ink-muted); }
+.waitlist-input {
+  width: 100%; min-height: 52px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font: inherit; font-size: 16px; /* 16px stops phones zooming in */
+}
+select.waitlist-input {
+  appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235b6561' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+}
+.waitlist-input:focus { outline: 3px solid var(--teal-soft); outline-offset: 0; border-color: var(--teal); }
+.waitlist-input[aria-invalid="true"] { border-color: var(--risk); }
+.waitlist-error { margin: 0; color: var(--risk); font-size: 13px; line-height: 18px; }
+.waitlist-message {
+  margin: 16px 0 0; padding: 12px 14px; border-radius: 12px;
+  background: var(--risk-bg); color: var(--risk); font-size: 14px; line-height: 20px;
+}
+.waitlist .waitlist-submit { width: 100%; min-height: 52px; margin-top: 20px; font-size: 16px; cursor: pointer; }
+.waitlist-submit:disabled { opacity: 0.7; cursor: wait; }
+.waitlist-fine { margin: 12px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); text-align: center; }
+.waitlist-fine a { color: inherit; }
+
+/* Off-screen, not display:none, so simple bots still fill it in. */
+.waitlist-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Done */
+.waitlist-done {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: var(--tint); border: 1px solid var(--tint-border); border-radius: 16px; padding: 20px 22px;
+}
+.waitlist-check {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--forest); color: var(--mint);
+}
+.waitlist-done p { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 22px; }
+.waitlist-done .waitlist-done-title { color: var(--forest); font-weight: 700; font-size: 18px; line-height: 26px; margin-bottom: 2px; }
+
+/* On the green call-to-action box */
+.waitlist-dark { margin-top: 28px; }
+.waitlist-dark label { color: #fff; }
+.waitlist-dark .waitlist-optional { color: #a9cfc2; }
+.waitlist-dark .waitlist-input { border-color: transparent; }
+.waitlist-dark .waitlist-input:focus { outline-color: var(--mint); border-color: var(--mint); }
+.waitlist-dark .waitlist-input[aria-invalid="true"] { border-color: #ffb59a; }
+.waitlist-dark .waitlist-error { color: #ffc7b3; }
+.cta-box .waitlist-dark .waitlist-fine, .waitlist-dark .waitlist-fine { color: #a9cfc2; font-size: 13px; }
+.cta-box .waitlist .btn { margin-top: 20px; }
+.cta-box .waitlist p.waitlist-error { margin-top: 0; font-size: 13px; }
+.cta-box .waitlist p.waitlist-message { margin-top: 16px; font-size: 14px; color: var(--risk); }
+.waitlist-dark.waitlist-done { background: rgba(255, 255, 255, 0.08); border-color: rgba(95, 211, 180, 0.4); }
+.cta-box .waitlist-done p { margin: 0; color: #cfe5dd; }
+.cta-box .waitlist-done .waitlist-done-title { color: #fff; }
+.waitlist-dark .waitlist-check { background: var(--mint); color: var(--forest); }
+
+@media (max-width: 640px) {
+  .waitlist-row { grid-template-columns: 1fr; }
+}
+
+/* The early-access page */
+.early-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: start; }
+.early-form-card { padding: 28px; }
+.early-form-card .waitlist { max-width: none; }
+.early-perks { list-style: none; margin: 0; padding: 8px 0 0; display: grid; gap: 24px; }
+.early-perks li { display: flex; gap: 14px; }
+.early-perks h3 { margin: 0; font-size: 17px; line-height: 24px; color: var(--forest); }
+.early-perks p { margin: 4px 0 0; color: var(--ink-muted); }
+.early-dot { flex: none; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px var(--tint); }
+@media (max-width: 900px) {
+  .early-grid { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 640px) {
+  .early-form-card { padding: 20px; }
+}
+#early-access { scroll-margin-top: 240px; }
