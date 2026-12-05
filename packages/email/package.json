@@ -2,7 +2,7 @@
   "name": "@reviewiro/email",
   "version": "0.0.0",
   "private": true,
-  "description": "Resend sender and email templates (approval, held by Google).",
+  "description": "Resend sender and email templates (approval, held by Google). Server only.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -10,6 +10,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   }
 }

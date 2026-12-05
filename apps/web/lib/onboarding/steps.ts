@@ -5,7 +5,7 @@
  *   no organization yet      → /onboarding/business
  *   business type not picked → /onboarding/business
  *   setup not finished       → /onboarding/replies
- *   done                     → /onboarding/done (the inbox, once it exists)
+ *   done                     → /inbox
  */
 
 import type { Industry } from "@reviewiro/core";
@@ -43,6 +43,9 @@ export function canOpenStep(state: OnboardingState | null, step: OnboardingStep)
   return order.indexOf(step) <= order.indexOf(currentStep(state));
 }
 
+export const INBOX_PATH = "/inbox";
+
 export function homePath(state: OnboardingState | null): string {
-  return ONBOARDING_PATHS[currentStep(state)];
+  const step = currentStep(state);
+  return step === "done" ? INBOX_PATH : ONBOARDING_PATHS[step];
 }

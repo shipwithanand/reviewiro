@@ -4,7 +4,7 @@ import { INDUSTRIES } from "@reviewiro/core";
 import { OnboardingShell } from "@/components/onboarding/OnboardingShell";
 import { requireSession } from "@/lib/auth/session";
 import { businessTypeLabel, toneLabel } from "@/lib/onboarding/options";
-import { canOpenStep, homePath, ONBOARDING_PATHS } from "@/lib/onboarding/steps";
+import { canOpenStep, homePath, INBOX_PATH, ONBOARDING_PATHS } from "@/lib/onboarding/steps";
 import { readOrgSettings } from "@/lib/onboarding/supabase-store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -74,13 +74,16 @@ export default async function SetupDonePage() {
           </div>
         </div>
 
-        {isOwner && (
-          <div className="done-actions">
+        <div className="done-actions">
+          <Link href={INBOX_PATH} className="btn btn-primary">
+            Go to your inbox
+          </Link>
+          {isOwner && (
             <Link href={ONBOARDING_PATHS.business} className="btn btn-ghost">
               Change my answers
             </Link>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </OnboardingShell>
   );
