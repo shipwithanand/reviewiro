@@ -79,3 +79,30 @@ select.waitlist-input {
   .early-form-card { padding: 20px; }
 }
 #early-access { scroll-margin-top: 240px; }
+
+/* Corner card: "Get early access" after a few seconds on the site */
+.ea-card {
+  position: fixed; right: 24px; bottom: 24px; z-index: 50;
+  width: min(380px, calc(100vw - 32px)); padding: 24px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(18, 48, 43, 0.18);
+  animation: ea-in 0.35s ease-out;
+}
+@keyframes ea-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ea-card { animation: none; } }
+.ea-close {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--ink-muted); cursor: pointer;
+}
+.ea-close:hover { background: var(--bg); color: var(--ink); }
+.ea-close:focus-visible { outline: 3px solid var(--teal-soft); }
+.ea-eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
+.ea-title { margin: 0 40px 6px 0; font-size: 19px; line-height: 26px; color: var(--forest); }
+.ea-text { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+.ea-card .waitlist { max-width: none; }
+.ea-card .waitlist .waitlist-submit { margin-top: 14px; }
+.ea-card .waitlist-done { margin-right: 36px; }
+@media (max-width: 640px) {
+  .ea-card { right: 16px; left: 16px; bottom: 16px; width: auto; padding: 20px; }
+}

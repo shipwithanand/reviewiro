@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { INDUSTRIES } from "@reviewiro/core";
 import { joinWaitlistAction, type WaitlistState } from "@/app/(site)/early-access/actions";
 import { HONEYPOT_FIELD, type WaitlistSource } from "@/lib/waitlist/constants";
@@ -18,8 +18,22 @@ function CheckIcon() {
  * The early-access sign-up. Works without JavaScript too (a plain form post
  * to the server action). `tone="dark"` is for the green call-to-action box.
  */
-export function WaitlistForm({ source, tone = "light" }: { source: WaitlistSource; tone?: "light" | "dark" }) {
+export function WaitlistForm({
+  source,
+  tone = "light",
+  compact = false,
+  onJoined,
+}: {
+  source: WaitlistSource;
+  tone?: "light" | "dark";
+  /** Email only: hides the optional business fields (used by the corner card). */
+  compact?: boolean;
+  onJoined?: () => void;
+}) {
   const [state, formAction, pending] = useActionState<WaitlistState, FormData>(joinWaitlistAction, {});
+  useEffect(() => {
+    if (state.joined) onJoined?.();
+  }, [state.joined, onJoined]);
   const id = (name: string) => `${source}-${name}`;
   const errors = state.errors ?? {};
   const values = state.values;
@@ -69,6 +83,7 @@ export function WaitlistForm({ source, tone = "light" }: { source: WaitlistSourc
         )}
       </div>
 
+      {!compact && (
       <div className="waitlist-row">
         <div className="waitlist-field">
           <label htmlFor={id("businessName")}>
@@ -119,6 +134,7 @@ export function WaitlistForm({ source, tone = "light" }: { source: WaitlistSourc
           )}
         </div>
       </div>
+      )}
 
       {state.message && (
         <p className="waitlist-message" role="alert">
