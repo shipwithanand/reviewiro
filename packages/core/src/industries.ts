@@ -4,6 +4,9 @@
  * - strict: regulated businesses, where a careless reply can reveal private
  *   details about a patient or client.
  * - friendly: everyone else.
+ *
+ * The keys match the business_type enum in the database exactly
+ * (apps/web/lib/onboarding/types-match.ts fails to compile if they drift).
  */
 
 export type RulePack = "strict" | "friendly";
@@ -19,7 +22,7 @@ export const INDUSTRIES = {
   accounting: { label: "Accounting", pack: "strict", group: "professional" },
   restaurant: { label: "Restaurant", pack: "friendly", group: "all" },
   retail: { label: "Retail", pack: "friendly", group: "all" },
-  services: { label: "Services", pack: "friendly", group: "all" },
+  home_services: { label: "Home services", pack: "friendly", group: "all" },
   other: { label: "Other", pack: "friendly", group: "all" },
 } as const satisfies Record<string, { label: string; pack: RulePack; group: RuleGroup }>;
 

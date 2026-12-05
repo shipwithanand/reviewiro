@@ -6,6 +6,7 @@ SQL migrations live in `migrations/` and run in filename order.
 |---|---|
 | `20261205000100_core_schema.sql` | Tables, statuses, constraints and the approval-link function |
 | `20261205000200_row_level_security.sql` | Grants and row-level security policies |
+| `20261205000300_onboarding.sql` | `organizations.onboarding_completed_at` and `create_organization()` for sign-up |
 
 ## Tables
 
@@ -35,6 +36,24 @@ SQL migrations live in `migrations/` and run in filename order.
 - **Approval links** are single use and expire within 24 hours. `consume_approval_token(hash)` marks a link used and returns it, or returns nothing; double taps can't both succeed.
 - **One pending approval per review.**
 - **Google refresh tokens must be encrypted.** Google's plain token format is refused.
+
+## Sign-in setup (once the project exists)
+
+The app signs people in with Google or a one-time email link (no passwords). In the Supabase dashboard:
+
+1. **Authentication > URL Configuration**: set Site URL to the app's address, and add these redirect URLs:
+   `http://localhost:3000/auth/callback`, `https://reviewiro.vercel.app/auth/callback`, and later `https://reviewiro.com/auth/callback` (or `https://app.reviewiro.com/auth/callback`).
+2. **Authentication > Sign In / Providers > Google**: turn it on with an OAuth client from Google Cloud (type "Web application"). Its authorized redirect URI is the callback Supabase shows on that screen (`https://<project>.supabase.co/auth/v1/callback`). Sign-in only asks for name and email. The Business Profile permission is asked for later, separately, when connecting Google.
+3. **Authentication > Emails**: in both the "Magic link" and "Confirm signup" templates, change the link to:
+
+   ```html
+   <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in to Reviewiro</a>
+   ```
+
+   This lets an owner ask for a link on a laptop and tap it on their phone. Supabase's default link only works in the browser that asked for it.
+4. **Authentication > SMTP**: use Resend, so sign-in emails come from Reviewiro and aren't capped at Supabase's few emails an hour.
+
+`create_organization()` makes the organization and its owner in one step when onboarding starts. Only the server can call it, and calling it twice returns the same organization.
 
 ## Tests
 
