@@ -27,9 +27,14 @@ as $$
   )::uuid;
 $$;
 
-grant usage on schema public to anon, authenticated, service_role;
+grant usage on schema public to anon, authenticated;
 
--- Supabase's default grants, which the RLS migration has to take back.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Worst case for the browser roles: the old default of granting everything,
+-- which the RLS migration has to take back.
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+
+-- service_role gets no default grants on public, matching Supabase projects
+-- created since the 2026 Data API change. 20261205000600_service_role_grants.sql
+-- grants what the server needs.
