@@ -23,9 +23,14 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <a className="btn btn-primary btn-sm" href={earlyAccessHref}>
-          Get early access
-        </a>
+        <div className="header-actions">
+          <Link className="header-signin" href="/sign-in">
+            Sign in
+          </Link>
+          <a className="btn btn-primary btn-sm" href={earlyAccessHref}>
+            Get early access
+          </a>
+        </div>
       </div>
     </header>
   );
