@@ -108,6 +108,16 @@ export function normalizePhone(raw: string): string | null {
   return digits >= 7 && digits <= 15 ? phone : null;
 }
 
+/**
+ * Why a sign-off breaks the rules for this kind of business, or null if it's fine.
+ * The sign-off ends every reply, so it has to pass checkReply() like the reply does.
+ */
+export function signOffProblem(signOff: string | null, industry: Industry, phone: string | null): string | null {
+  if (!signOff?.trim()) return null;
+  const result = checkReply(signOff, { industry, business: { phones: phone ? [phone] : [] } });
+  return result.issues.find((issue) => issue.severity === "block")?.message ?? null;
+}
+
 export function parseRepliesForm(
   form: FormData,
   industry: Industry,
@@ -127,10 +137,8 @@ export function parseRepliesForm(
   if (signOff && signOff.length > 80) {
     errors.signOff = "Keep the sign-off under 80 characters.";
   } else if (signOff) {
-    // The sign-off ends every reply, so it has to pass the same rules.
-    const result = checkReply(signOff, { industry, business: { phones: phone ? [phone] : [] } });
-    const blocked = result.issues.find((issue) => issue.severity === "block");
-    if (blocked) errors.signOff = `This sign-off can't be used: ${blocked.message}`;
+    const problem = signOffProblem(signOff, industry, phone);
+    if (problem) errors.signOff = `This sign-off can't be used: ${problem}`;
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };

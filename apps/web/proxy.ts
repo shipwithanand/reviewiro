@@ -5,7 +5,7 @@ import { readHosts, routeForHost } from "@/lib/hosts/route";
 import { site } from "@/lib/site";
 
 /** Pages where the Supabase session is refreshed before rendering. */
-const SESSION_PATHS = ["/onboarding", "/inbox", "/sign-in", "/sign-up"];
+const SESSION_PATHS = ["/onboarding", "/inbox", "/settings", "/help", "/sign-in", "/sign-up"];
 
 /**
  * Runs before every page:

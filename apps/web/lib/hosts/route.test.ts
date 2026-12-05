@@ -15,6 +15,18 @@ describe("readHosts", () => {
 });
 
 describe("routeForHost", () => {
+  it("sends Settings and Help from reviewiro.com to the app", () => {
+    expect(routeForHost(hosts, "reviewiro.com", "/settings", "")).toEqual({
+      kind: "redirect",
+      url: "https://app.reviewiro.com/settings",
+    });
+    expect(routeForHost(hosts, "reviewiro.com", "/help", "")).toEqual({
+      kind: "redirect",
+      url: "https://app.reviewiro.com/help",
+    });
+    expect(routeForHost(hosts, "app.reviewiro.com", "/settings", "")).toEqual({ kind: "app" });
+  });
+
   it("leaves marketing pages on reviewiro.com", () => {
     expect(routeForHost(hosts, "reviewiro.com", "/", "")).toEqual({ kind: "pass" });
     expect(routeForHost(hosts, "reviewiro.com", "/pricing", "")).toEqual({ kind: "pass" });

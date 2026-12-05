@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   normalizeEmail,
+  signOffProblem,
   normalizePhone,
   parseBusinessForm,
   parseRepliesForm,
@@ -120,3 +121,16 @@ describe("replies step", () => {
     expect(otherNumber.ok).toBe(false);
   });
 });
+
+describe("signOffProblem", () => {
+  it("is fine with an empty sign-off", () => {
+    expect(signOffProblem(null, "dental", null)).toBeNull();
+    expect(signOffProblem("  ", "dental", null)).toBeNull();
+  });
+
+  it("depends on the kind of business, so a change of type can break an old sign-off", () => {
+    expect(signOffProblem("See you at your next visit!", "restaurant", null)).toBeNull();
+    expect(signOffProblem("See you at your next visit!", "dental", null)).toMatch(/patient details/);
+  });
+});
+

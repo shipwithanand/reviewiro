@@ -23,7 +23,7 @@ export default async function EditReplyPage({ params }: { params: Promise<{ id: 
   const initialText = item.draft?.body ?? item.fix?.suggestion?.body ?? item.fix?.sent ?? "";
 
   return (
-    <AppShell businessName={data.org.name} userName={user.displayName ?? user.email} isOwner={state.role === "owner"}>
+    <AppShell businessName={data.org.name} userName={user.displayName ?? user.email}>
       <div className="edit-wrap">
         <Link href={`/inbox?tab=${tab}&r=${item.id}`} className="back-link">
           ← Back to inbox

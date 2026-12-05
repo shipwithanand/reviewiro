@@ -25,7 +25,7 @@ function Stars({ count }: { count: number }) {
   );
 }
 
-function PreviewCard({ pair }: { pair: PreviewPair }) {
+export function PreviewCard({ pair }: { pair: PreviewPair }) {
   return (
     <div>
       <div className="preview-review">

@@ -10,7 +10,7 @@
  */
 
 /** Paths that belong to the product. Everything else is marketing. */
-const APP_PATHS = ["/sign-in", "/sign-up", "/auth", "/onboarding", "/inbox", "/approve"];
+const APP_PATHS = ["/sign-in", "/sign-up", "/auth", "/onboarding", "/inbox", "/settings", "/help", "/approve"];
 
 /** Paths both addresses serve as they are (assets, icons, robots). */
 const SHARED_PATHS = ["/_next", "/_vercel", "/icon.svg", "/favicon.ico", "/robots.txt", "/sitemap.xml"];

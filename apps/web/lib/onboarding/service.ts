@@ -88,3 +88,28 @@ export async function saveReplies(
   if (firstTime) await store.audit(state.orgId, user.id, "organization.setup_completed");
   return { ok: true, orgId: state.orgId };
 }
+
+// ─── Settings, after setup ────────────────────────────────────────────────
+
+export type ReplyStyleInput = Omit<RepliesInput, "emailAlerts">;
+
+/** Settings page: tone, sign-off and phone. Owner only; leaves alerts and setup alone. */
+export async function saveReplyStyle(
+  store: OnboardingStore,
+  user: SignedInUser,
+  input: ReplyStyleInput,
+): Promise<SaveResult> {
+  const state = await store.findState(user.id);
+  if (!state || !state.businessType) return { ok: false, reason: "business_first" };
+  if (state.role !== "owner") return { ok: false, reason: "not_owner" };
+  await store.updateOrganization(state.orgId, { tone: input.tone, sign_off: input.signOff, phone: input.phone });
+  return { ok: true, orgId: state.orgId };
+}
+
+/** Settings page: email alerts are each person's own, so any teammate can change theirs. */
+export async function saveAlerts(store: OnboardingStore, user: SignedInUser, emailAlerts: boolean): Promise<SaveResult> {
+  const state = await store.findState(user.id);
+  if (!state) return { ok: false, reason: "business_first" };
+  await store.updateMemberAlerts(state.orgId, user.id, emailAlerts);
+  return { ok: true, orgId: state.orgId };
+}
