@@ -5,7 +5,7 @@ import { INDUSTRIES, type Industry, rulePackFor } from "./industries";
 const ALL_INDUSTRIES = Object.keys(INDUSTRIES) as Industry[];
 const HEALTH: Industry[] = ["dental", "medical", "vet"];
 const PROFESSIONAL: Industry[] = ["law", "accounting"];
-const FRIENDLY: Industry[] = ["restaurant", "retail", "services", "other"];
+const FRIENDLY: Industry[] = ["restaurant", "retail", "home_services", "other"];
 
 /** The rule ids a reply trips, in order. */
 function rulesFor(text: string, industry: Industry, business?: CheckReplyOptions["business"]) {
@@ -295,7 +295,7 @@ describe("health: treatments and health details", () => {
   });
 
   it("does not apply to friendly businesses", () => {
-    expect(rulesFor("The cleaning crew did great.", "services")).toEqual([]);
+    expect(rulesFor("The cleaning crew did great.", "home_services")).toEqual([]);
   });
 });
 

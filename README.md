@@ -23,6 +23,7 @@ Requires Node 22+.
 npm install
 cp .env.example apps/web/.env.local   # fill in values; never commit them
 npm run dev        # starts apps/web on http://localhost:3000
+npm run dev:fake -w @reviewiro/web   # same, with a stand-in Supabase: try sign-in and onboarding with no project
 npm test           # runs package tests
 npm run typecheck
 npm run test:db    # database tests on a throwaway local Postgres (needs Postgres 15+)

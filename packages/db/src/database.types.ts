@@ -428,6 +428,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          onboarding_completed_at: string | null
           phone: string | null
           plan: Database["public"]["Enums"]["plan"]
           sign_off: string | null
@@ -443,6 +444,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          onboarding_completed_at?: string | null
           phone?: string | null
           plan?: Database["public"]["Enums"]["plan"]
           sign_off?: string | null
@@ -458,6 +460,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          onboarding_completed_at?: string | null
           phone?: string | null
           plan?: Database["public"]["Enums"]["plan"]
           sign_off?: string | null
@@ -609,6 +612,16 @@ export type Database = {
       consume_approval_token: {
         Args: { p_token_hash: string }
         Returns: Database["public"]["Tables"]["approval_tokens"]["Row"][]
+      }
+      create_organization: {
+        Args: {
+          p_business_type: Database["public"]["Enums"]["business_type"]
+          p_display_name: string
+          p_email: string
+          p_name: string
+          p_user_id: string
+        }
+        Returns: string
       }
     }
     Enums: {

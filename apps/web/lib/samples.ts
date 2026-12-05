@@ -119,7 +119,7 @@ export const shops: ShopSample[] = [
     kind: "salon",
     label: "Salon",
     pack: "friendly",
-    industry: "services",
+    industry: "home_services",
     review: "Love my new haircut!",
     reply: "We love hearing that! Thank you for stopping by, and enjoy the new look.",
     leftOut: "a promo for next time",
