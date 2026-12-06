@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { CoveredReply } from "@/components/CoveredReply";
-import { FeatureArt } from "@/components/FeatureArt";
 import { HeroDemo } from "@/components/HeroDemo";
 import { InView } from "@/components/InView";
+import { ProductShots } from "@/components/ProductShots";
 import { Street } from "@/components/Shop";
 import { StepArt } from "@/components/StepArt";
 import { StreetPicker } from "@/components/StreetPicker";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { safeDentalReply } from "@/lib/samples";
+import { priceSummary } from "@/lib/site";
 
 const steps = [
   {
@@ -21,33 +22,6 @@ const steps = [
   {
     title: "You tap Approve",
     body: "The draft lands in your email. Tap Approve and post, and it goes live as your business. Nothing posts without you.",
-  },
-];
-
-const features = [
-  {
-    title: "One tap from your inbox",
-    body: "No app to learn and no dashboard to check. Approve from the email, on your phone or computer.",
-  },
-  {
-    title: "Rules that are enforced",
-    body: "Every reply is checked before it posts, including edits from your team. Risky wording is blocked, not just flagged.",
-  },
-  {
-    title: "Your voice, your sign-off",
-    body: "Pick a tone and how you sign off once. Every draft sounds like you on a good day.",
-  },
-  {
-    title: "Calm replies to unhappy reviews",
-    body: "A kind reply that invites a call, with no arguing and no details about the visit, bills or insurance.",
-  },
-  {
-    title: "A check of your old replies",
-    body: "When you join, we look through replies you already posted and point out any that reveal too much.",
-  },
-  {
-    title: "Confirms it went live",
-    body: "We check that Google actually published your reply. If Google holds one, we tell you and help you fix it.",
   },
 ];
 
@@ -97,7 +71,12 @@ export default function Home() {
                 See how it works
               </a>
             </div>
-            <p className="hero-note">14-day free trial, no card needed. Google reviews only, for now.</p>
+            <p className="hero-note">
+              Now in early access. {priceSummary}{" "}
+              <Link href="/pricing" className="hero-note-link">
+                See pricing
+              </Link>
+            </p>
           </div>
 
           <HeroDemo />
@@ -151,6 +130,17 @@ export default function Home() {
       <section style={{ paddingTop: 0 }}>
         <div className="container">
           <div className="section-head">
+            <p className="label">The real product</p>
+            <h2>All your reviews, on one calm screen.</h2>
+            <p>Check the inbox when you like, or just tap Approve in the email. Either way it takes seconds.</p>
+          </div>
+          <ProductShots />
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="section-head">
             <p className="label">The difference</p>
             <h2>Same review. Two very different replies.</h2>
             <p>To the review “Dr. Patel was so gentle with my crown replacement.”</p>
@@ -170,6 +160,14 @@ export default function Home() {
               <p className="why">Warm and personal, with no details about anyone’s care.</p>
             </div>
           </InView>
+          <div className="privacy-promise">
+            <span className="privacy-promise-icon" aria-hidden="true">✓</span>
+            <p>
+              <strong>Our promise on patient details.</strong> A Reviewiro reply never confirms that
+              someone is your patient or client, and never mentions a visit, treatment, bill or insurance.
+              Nothing posts until you approve it.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -181,24 +179,6 @@ export default function Home() {
             <p>Tap a shop to see how its replies work. You pick your business type once, and we use its rules every time.</p>
           </div>
           <StreetPicker />
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div className="section-head">
-            <p className="label">What you get</p>
-            <h2>Everything you need. Nothing to learn.</h2>
-          </div>
-          <InView className="features">
-            {features.map((f, i) => (
-              <div className="card feature" key={f.title}>
-                <FeatureArt index={i} />
-                <h3>{f.title}</h3>
-                <p>{f.body}</p>
-              </div>
-            ))}
-          </InView>
         </div>
       </section>
 

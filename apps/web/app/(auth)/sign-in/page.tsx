@@ -5,6 +5,7 @@ import { EmailLinkForm } from "@/components/auth/EmailLinkForm";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { signInErrorMessage } from "@/lib/auth/messages";
 import { redirectIfSignedIn } from "@/lib/auth/redirect-if-signed-in";
+import { earlyAccessHref } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
@@ -33,7 +34,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         }
         after={
           <p className="auth-switch">
-            New to Reviewiro? <Link href="/sign-up">Start your free trial</Link>
+            New to Reviewiro? <Link href={earlyAccessHref}>Get early access</Link>
           </p>
         }
       />

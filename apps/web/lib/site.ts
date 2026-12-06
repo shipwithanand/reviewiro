@@ -23,8 +23,15 @@ export const site = {
   },
 } as const;
 
-/** Where every "Get early access" button goes: the waitlist form. */
+/**
+ * Where every sign-up button goes: the waitlist form. Reviewiro is in early
+ * access, so no public page links to /sign-up; the header's Sign in is for
+ * people who already have an account.
+ */
 export const earlyAccessHref = "/early-access";
+
+/** The two prices most visitors need, shown on the home page and pricing page. */
+export const priceSummary = "Plans from $19 a month. $59 per location for dental, medical, vet, law and accounting.";
 
 export interface Plan {
   name: string;
