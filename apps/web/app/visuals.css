@@ -345,3 +345,72 @@ h1, h2, .demo-hint, .cta-box p { text-wrap: balance; }
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .demo-replay:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* "What happens next": the trial as a calendar */
+.trial { background: var(--forest); color: #fff; border-radius: 32px; padding: 56px 48px 48px; overflow: hidden; }
+.trial-head { max-width: 620px; }
+.trial-head .label { color: var(--mint); }
+.trial-head h2 { color: #fff; margin-top: 8px; }
+.trial-head p:last-child { margin-top: 12px; font-size: 17px; line-height: 26px; color: #cfe5dd; }
+
+.cal { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 8px; }
+.cal-day {
+  position: relative; aspect-ratio: 3 / 4; border-radius: 12px; background: #1d453d;
+  border: 1px solid rgb(255 255 255 / 0.08); display: flex; flex-direction: column; align-items: center; padding: 8px 4px;
+}
+.cal-num { align-self: flex-start; padding-left: 4px; font-size: 12px; line-height: 14px; font-weight: 600; color: #8fb5aa; }
+.cal-tag { margin-top: auto; font-size: 11px; line-height: 13px; font-weight: 700; text-align: center; }
+
+.cal-setup { background: var(--mint); color: var(--forest); border-color: transparent; }
+.cal-setup .cal-num { color: var(--forest); }
+.cal-icon { width: 46%; margin-top: 8px; }
+
+.cal-choice { background: #fff; color: var(--forest); border-color: transparent; }
+.cal-choice .cal-num { color: var(--teal); }
+.cal-pills { display: grid; gap: 5px; width: 84%; margin-top: auto; margin-bottom: 4px; }
+.cal-pills b { font-size: 10px; line-height: 16px; text-align: center; border-radius: 6px; background: var(--tint); border: 1px solid var(--tint-border); color: var(--teal); }
+
+.cal-card {
+  position: relative; width: 84%; margin-top: 10px; padding: 6px 5px 7px; border-radius: 7px 7px 7px 2px;
+  background: #fff; display: grid; gap: 4px;
+}
+.cal-stars { font-size: 6px; line-height: 8px; letter-spacing: -0.3px; text-align: center; white-space: nowrap; }
+.cal-card i { display: block; height: 4px; border-radius: 2px; background: var(--line); }
+.cal-card i + i { width: 66%; }
+.cal-check {
+  position: absolute; right: -7px; bottom: -9px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--mint); color: var(--forest); border: 2px solid #1d453d;
+}
+.cal-check svg { width: 14px; }
+
+[data-view="out"] .cal-day { opacity: 0; }
+[data-view="out"] .cal-check { opacity: 0; }
+[data-view="in"] .cal-day { animation: rise 0.45s calc(var(--d) * 0.05s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+[data-view="in"] .cal-review .cal-card { animation: pop 0.35s calc(0.7s + var(--i) * 0.28s) backwards; }
+[data-view="in"] .cal-review .cal-check { animation: pop 0.35s calc(0.95s + var(--i) * 0.28s) backwards; }
+[data-view="in"] .cal-choice { animation: pop 0.45s 2.9s backwards; }
+
+.trial-moments { list-style: none; margin: 36px 0 0; padding: 28px 0 0; border-top: 1px solid rgb(255 255 255 / 0.14); display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.trial-swatch { display: block; width: 28px; height: 28px; border-radius: 8px; }
+.trial-setup .trial-swatch { background: var(--mint); }
+.trial-review .trial-swatch { background: #1d453d; border: 1px solid rgb(255 255 255 / 0.2); position: relative; }
+.trial-review .trial-swatch::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--mint); font-size: 15px; font-weight: 700; }
+.trial-choice .trial-swatch { background: #fff; }
+.trial-when { margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); }
+.trial-moment h3 { margin-top: 4px; font-size: 19px; line-height: 26px; color: #fff; }
+.trial-moment p:last-child { margin-top: 8px; color: #cfe5dd; }
+
+@media (max-width: 900px) {
+  .trial { padding: 40px 28px 32px; border-radius: 26px; }
+  .cal { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .trial-moments { grid-template-columns: 1fr; gap: 24px; }
+  .trial-moment { display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; }
+  .trial-moment > :not(.trial-swatch) { grid-column: 2; }
+  .trial-swatch { grid-row: 1 / span 3; }
+  .trial-when { margin-top: 4px; }
+}
+@media (max-width: 640px) {
+  .trial { padding: 32px 18px 26px; border-radius: 22px; margin: 0 -4px; }
+  .cal { gap: 6px; margin-top: 28px; }
+  .cal-day { aspect-ratio: 4 / 5; }
+}
