@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { demoReviews } from "@/lib/samples";
 
 type Phase = "waiting" | "writing" | "checking" | "ready" | "live";
@@ -10,38 +10,26 @@ const status: Record<Phase, string> = {
   writing: "Writing a reply",
   checking: "Checking for private details",
   ready: "Ready for you",
-  live: "Live on Google",
+  live: "Posted to Google",
 };
 
 const WORD_MS = 60;
 
-/** A small working version of the product. It stops and waits for a tap, just like the real thing. */
+/**
+ * A small working version of the product. The first reply is already
+ * written when the page loads, so a visitor sees the whole thing at once;
+ * "Watch it write" and "Try another review" play the writing and checking.
+ * It stops and waits for a tap, just like the real thing.
+ */
 export function HeroDemo() {
-  const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<Phase>("waiting");
-  const [started, setStarted] = useState(false);
+  const [phase, setPhase] = useState<Phase>("ready");
+  // Bumped on every replay so the card remounts and its animations run again.
+  const [run, setRun] = useState(0);
   const review = demoReviews[index % demoReviews.length]!;
   const words = review.reply.split(" ");
 
-  // Start when the demo is on screen, so phone visitors don't miss it.
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setStarted(true);
-        observer.disconnect();
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!started) return;
     const next: Partial<Record<Phase, [Phase, number]>> = {
       waiting: ["writing", 1300],
       writing: ["checking", words.length * WORD_MS + 500],
@@ -52,25 +40,28 @@ export function HeroDemo() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = setTimeout(() => setPhase(still ? "ready" : step[0]), still ? 0 : step[1]);
     return () => clearTimeout(timer);
-  }, [started, phase, words.length]);
+  }, [phase, words.length]);
+
+  function play(nextIndex: number) {
+    setIndex(nextIndex);
+    setRun((r) => r + 1);
+    setPhase("waiting");
+  }
 
   function tap() {
     if (phase === "ready") return setPhase("live");
-    if (phase === "live") {
-      setIndex((i) => i + 1);
-      setPhase("waiting");
-    }
+    if (phase === "live") play(index + 1);
   }
 
   return (
-    <div className="demo" ref={ref} data-phase={phase} role="group" aria-label="Try it: approve a sample reply">
+    <div className="demo" data-phase={phase} role="group" aria-label="Try it: approve a sample reply">
       <div className="demo-status">
         <span className="demo-dot" aria-hidden="true" />
         <span aria-live="polite">{status[phase]}</span>
         <span className="demo-business">{review.business}</span>
       </div>
 
-      <div className="demo-card" key={index}>
+      <div className={run ? "demo-card demo-card-enter" : "demo-card"} key={run}>
         <div className="review-top">
           <span className="avatar" aria-hidden="true">{review.name[0]}</span>
           <strong>{review.name}</strong>
@@ -107,6 +98,15 @@ export function HeroDemo() {
           <span className="tag tag-plain">{review.leftOut}</span>
         </div>
 
+        {phase === "live" && (
+          <p className="demo-posted" role="status">
+            <span className="demo-posted-icon" aria-hidden="true">✓</span>
+            <span>
+              <strong>Posted to Google.</strong> Your reply is live under {review.name}’s review.
+            </span>
+          </p>
+        )}
+
         <div className="demo-action">
           <button type="button" className="btn btn-primary" onClick={tap} disabled={phase !== "ready" && phase !== "live"}>
             {phase === "live" ? "Try another review" : "Approve and post"}
@@ -125,6 +125,14 @@ export function HeroDemo() {
           : phase === "ready"
             ? "Go on, tap Approve. Nothing posts until you do."
             : "Nothing posts without you."}
+        {phase === "ready" && (
+          <>
+            {" "}
+            <button type="button" className="demo-replay" onClick={() => play(index)}>
+              Watch it write
+            </button>
+          </>
+        )}
       </p>
     </div>
   );

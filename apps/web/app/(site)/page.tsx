@@ -8,6 +8,7 @@ import { StepArt } from "@/components/StepArt";
 import { StreetPicker } from "@/components/StreetPicker";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { safeDentalReply } from "@/lib/samples";
+import { priceSummary } from "@/lib/site";
 
 const steps = [
   {
@@ -97,7 +98,12 @@ export default function Home() {
                 See how it works
               </a>
             </div>
-            <p className="hero-note">14-day free trial, no card needed. Google reviews only, for now.</p>
+            <p className="hero-note">
+              Now in early access. {priceSummary}{" "}
+              <Link href="/pricing" className="hero-note-link">
+                See pricing
+              </Link>
+            </p>
           </div>
 
           <HeroDemo />
@@ -170,6 +176,14 @@ export default function Home() {
               <p className="why">Warm and personal, with no details about anyone’s care.</p>
             </div>
           </InView>
+          <div className="privacy-promise">
+            <span className="privacy-promise-icon" aria-hidden="true">✓</span>
+            <p>
+              <strong>Our promise on patient details.</strong> A Reviewiro reply never confirms that
+              someone is your patient or client, and never mentions a visit, treatment, bill or insurance.
+              Nothing posts until you approve it.
+            </p>
+          </div>
         </div>
       </section>
 

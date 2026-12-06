@@ -12,10 +12,14 @@ const planShops: Record<string, ShopKind[]> = {
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Simple per-location pricing. Start free, with a 14-day trial and no card needed.",
+  description: "Simple per-location pricing. From $19 a month, or $59 per location for dental, medical, vet, law and accounting. Now in early access.",
 };
 
 const pricingFaqs = [
+  {
+    q: "Can I start today?",
+    a: "Reviewiro is in early access, opening to a few businesses at a time. Join the list and we’ll email you when your spot opens. Your 14-day free trial starts then, with no card needed.",
+  },
   {
     q: "What counts as a location?",
     a: "One business address on Google, with its own reviews. A practice with two offices has two locations.",
@@ -38,13 +42,33 @@ export default function PricingPage() {
           <p className="label">Pricing</p>
           <h1 style={{ marginTop: 8 }}>Simple pricing, per location.</h1>
           <p>
-            Every paid plan starts with a 14-day free trial, no card needed. One bad reply can cost
-            thousands. Reviewiro costs less than a lunch out.
+            Reviewiro is in early access. Join the list and we’ll email you when your spot opens. From
+            then, every paid plan starts with a 14-day free trial, no card needed.
           </p>
         </div>
       </div>
 
       <section className="pricing-plans">
+        <div className="container">
+          <div className="plan-pick">
+            <div className="plan-pick-main">
+              <p className="label">Work with patients or clients?</p>
+              <p className="plan-pick-title">
+                Dental, medical, vet, law and accounting choose <strong>Protected</strong>:{" "}
+                <span className="plan-pick-price">$59</span> per location a month.
+              </p>
+              <p className="plan-pick-sub">
+                Strict rules keep patient and client details out of every reply, including edits from your team.
+              </p>
+            </div>
+            <div className="plan-pick-other">
+              <p>Restaurants, shops and services</p>
+              <p>
+                <strong>Friendly</strong>, $19 per location a month
+              </p>
+            </div>
+          </div>
+        </div>
         <div className="container plans">
           {plans.map((plan) => (
             <div className={`card plan${plan.highlight ? " plan-highlight" : ""}`} key={plan.name}>
@@ -62,11 +86,12 @@ export default function PricingPage() {
                 ))}
               </ul>
               <a className={`btn ${plan.highlight ? "btn-primary" : "btn-ghost"}`} href={earlyAccessHref}>
-                {plan.name === "Free" ? "Start free" : "Get early access"}
+                Get early access
               </a>
             </div>
           ))}
         </div>
+        <p className="container plans-note">Joining the early-access list is free and you can leave it any time.</p>
       </section>
 
       <section style={{ paddingTop: 0 }}>

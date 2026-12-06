@@ -20,10 +20,13 @@ h1, h2, .demo-hint, .cta-box p { text-wrap: balance; }
 .demo-status { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
 .demo-business { margin-left: auto; font-weight: 400; font-size: 13px; color: #cfe5dd; }
 .demo-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--mint); flex: none; }
-.demo-card { background: #fff; color: var(--ink); border-radius: 18px; padding: 20px; margin-top: 18px; animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.demo-card { background: #fff; color: var(--ink); border-radius: 18px; padding: 20px; margin-top: 18px; }
+/* Only replays slide in; on page load the finished card is there at once. */
+.demo-card-enter { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--mint); color: var(--forest); display: grid; place-items: center; font-weight: 700; }
 .demo .stars { margin-left: auto; font-size: 18px; }
-.demo .stars span { display: inline-block; animation: pop 0.35s calc(0.25s + var(--i) * 0.09s) backwards; }
+.demo .stars span { display: inline-block; }
+.demo-card-enter .stars span { animation: pop 0.35s calc(0.25s + var(--i) * 0.09s) backwards; }
 .star-off { color: var(--line); }
 .demo-review { margin-top: 12px; min-height: 48px; font-size: 15px; }
 .private { color: inherit; background: linear-gradient(#a9e8d6, #a9e8d6) no-repeat 0 / 0% 100%; border-radius: 4px; transition: background-size 0.5s; }
@@ -326,3 +329,19 @@ h1, h2, .demo-hint, .cta-box p { text-wrap: balance; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Hero demo: a clear "posted" confirmation, and a replay of the writing */
+.demo-posted {
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px;
+  border-radius: 12px; background: var(--tint); border: 1px solid var(--tint-border);
+  color: var(--forest); font-size: 14px; line-height: 20px; animation: pop 0.35s backwards;
+}
+.demo-posted-icon {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--teal); color: #fff; font-size: 13px; font-weight: 700;
+}
+.demo-replay {
+  background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--mint);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.demo-replay:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
