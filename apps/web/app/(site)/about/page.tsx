@@ -8,6 +8,7 @@ import { earlyAccessHref } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About",
   description: "Why we built Reviewiro: replying to reviews should be quick, kind and safe.",
+  alternates: { canonical: "/about" },
 };
 
 const beliefs: { title: string; body: string; icon: ReactNode }[] = [

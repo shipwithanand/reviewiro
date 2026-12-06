@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Terms of service",
   description: "The terms for using Reviewiro.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
