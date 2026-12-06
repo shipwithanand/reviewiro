@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Street } from "@/components/Shop";
+import { TrialTimeline } from "@/components/TrialTimeline";
 import type { ShopKind } from "@/lib/samples";
 import { earlyAccessHref, plans } from "@/lib/site";
 
@@ -92,6 +93,12 @@ export default function PricingPage() {
           ))}
         </div>
         <p className="container plans-note">Joining the early-access list is free and you can leave it any time.</p>
+      </section>
+
+      <section style={{ paddingTop: 0 }}>
+        <div className="container">
+          <TrialTimeline />
+        </div>
       </section>
 
       <section style={{ paddingTop: 0 }}>

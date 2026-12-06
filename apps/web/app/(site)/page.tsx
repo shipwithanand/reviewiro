@@ -6,6 +6,7 @@ import { InView } from "@/components/InView";
 import { Street } from "@/components/Shop";
 import { StepArt } from "@/components/StepArt";
 import { StreetPicker } from "@/components/StreetPicker";
+import { TrialTimeline } from "@/components/TrialTimeline";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { safeDentalReply } from "@/lib/samples";
 import { priceSummary } from "@/lib/site";
@@ -213,6 +214,12 @@ export default function Home() {
               </div>
             ))}
           </InView>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 0 }}>
+        <div className="container">
+          <TrialTimeline />
         </div>
       </section>
 
