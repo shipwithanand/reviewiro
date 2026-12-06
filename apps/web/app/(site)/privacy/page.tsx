@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Privacy policy",
   description: "What Reviewiro collects, why, who we share it with and how to delete it.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

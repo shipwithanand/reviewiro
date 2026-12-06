@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact",
   description: "Get in touch with the Reviewiro team.",
+  alternates: { canonical: "/contact" },
 };
 
 const channels: { title: string; body: string; email: string; icon: ReactNode }[] = [

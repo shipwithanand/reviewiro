@@ -4,6 +4,7 @@ import { WaitlistForm } from "@/components/WaitlistForm";
 export const metadata: Metadata = {
   title: "Get early access",
   description: "Join the Reviewiro waitlist. We're opening to a small group of local businesses first.",
+  alternates: { canonical: "/early-access" },
 };
 
 const perks = [

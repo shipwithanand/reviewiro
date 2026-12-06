@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Street } from "@/components/Shop";
 import { TrialTimeline } from "@/components/TrialTimeline";
+import { JsonLd } from "@/components/JsonLd";
+import { faqLd } from "@/lib/seo";
 import type { ShopKind } from "@/lib/samples";
 import { earlyAccessHref, plans } from "@/lib/site";
 
@@ -14,6 +16,7 @@ const planShops: Record<string, ShopKind[]> = {
 export const metadata: Metadata = {
   title: "Pricing",
   description: "Simple per-location pricing. From $19 a month, or $59 per location for dental, medical, vet, law and accounting. Now in early access.",
+  alternates: { canonical: "/pricing" },
 };
 
 const pricingFaqs = [
@@ -38,6 +41,7 @@ const pricingFaqs = [
 export default function PricingPage() {
   return (
     <main>
+      <JsonLd data={faqLd(pricingFaqs)} />
       <div className="page-top pricing-top">
         <div className="container page-hero">
           <p className="label">Pricing</p>

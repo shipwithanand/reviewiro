@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { faqLd, organizationLd } from "@/lib/seo";
 import { CoveredReply } from "@/components/CoveredReply";
 import { HeroDemo } from "@/components/HeroDemo";
 import { InView } from "@/components/InView";
@@ -48,9 +51,13 @@ const faqs = [
   },
 ];
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <main>
+      <JsonLd data={organizationLd} />
+      <JsonLd data={faqLd(faqs)} />
       <section className="hero">
         <div className="container hero-grid">
           <div>
@@ -94,6 +101,9 @@ export default function Home() {
               Dental practices have paid federal privacy penalties for replies that mentioned a patient’s
               treatment or insurance. A kind thank-you can say too much without anyone noticing. Reviewiro
               catches it before it posts.
+            </p>
+            <p className="risk-source">
+              <Link href="/guides/hipaa-fines-for-review-replies">See the four real cases and their sources →</Link>
             </p>
           </div>
           <div className="receipt-slot" aria-hidden="true">

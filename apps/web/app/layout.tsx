@@ -18,10 +18,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Reviewiro: Reply warmly. Reveal nothing.",
     description: site.description,
-    url: site.url,
     siteName: "Reviewiro",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
