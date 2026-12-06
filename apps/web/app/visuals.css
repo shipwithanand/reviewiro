@@ -374,7 +374,7 @@ h1, h2, .demo-hint, .cta-box p { text-wrap: balance; }
   position: relative; width: 84%; margin-top: 10px; padding: 6px 5px 7px; border-radius: 7px 7px 7px 2px;
   background: #fff; display: grid; gap: 4px;
 }
-.cal-stars { font-size: 6px; line-height: 8px; letter-spacing: -0.3px; text-align: center; white-space: nowrap; }
+.cal-stars { font-size: 6px; line-height: 8px; letter-spacing: -0.3px; text-align: center; color: var(--star); white-space: nowrap; }
 .cal-card i { display: block; height: 4px; border-radius: 2px; background: var(--line); }
 .cal-card i + i { width: 66%; }
 .cal-check {
