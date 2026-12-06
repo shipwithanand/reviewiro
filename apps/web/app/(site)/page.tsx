@@ -3,6 +3,7 @@ import { CoveredReply } from "@/components/CoveredReply";
 import { FeatureArt } from "@/components/FeatureArt";
 import { HeroDemo } from "@/components/HeroDemo";
 import { InView } from "@/components/InView";
+import { ProductShots } from "@/components/ProductShots";
 import { Street } from "@/components/Shop";
 import { StepArt } from "@/components/StepArt";
 import { StreetPicker } from "@/components/StreetPicker";
@@ -152,6 +153,17 @@ export default function Home() {
               </div>
             ))}
           </InView>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="section-head">
+            <p className="label">The real product</p>
+            <h2>All your reviews, on one calm screen.</h2>
+            <p>Check the inbox when you like, or just tap Approve in the email. Either way it takes seconds.</p>
+          </div>
+          <ProductShots />
         </div>
       </section>
 
