@@ -27,6 +27,8 @@ export function supabaseWaitlistStore(admin: SupabaseClient<Database>): Waitlist
             business_type: entry.businessType,
             source: entry.source,
             ip_hash: entry.ipHash,
+            place_id: entry.placeId ?? null,
+            recheck_requested: entry.recheckRequested ?? false,
           },
           { onConflict: "email", ignoreDuplicates: true },
         )

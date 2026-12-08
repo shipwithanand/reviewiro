@@ -14,6 +14,7 @@ export function SiteFooter() {
           <h4>Product</h4>
           <Link href="/#how-it-works">How it works</Link>
           <Link href="/pricing">Pricing</Link>
+          <Link href="/check-up">Free Google profile check-up</Link>
         </div>
         <div>
           <h4>Company</h4>

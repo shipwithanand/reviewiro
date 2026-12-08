@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { headers } from "next/headers";
+import { CheckUpStart } from "@/components/check-up/CheckUpStart";
+import { CheckUpResults } from "@/components/check-up/CheckUpResults";
+import { Checking } from "@/components/check-up/Checking";
+import { CheckUpProblem } from "@/components/check-up/CheckUpProblem";
+import { dailyLimitFromEnv, placesFromEnv } from "@/lib/check-up/config";
+import { cleanQuery, runCheckUp } from "@/lib/check-up/service";
+import { takeUsage } from "@/lib/check-up/usage";
+import { usageStore } from "@/lib/check-up/usage-store";
+import { readWebsite } from "@/lib/check-up/website";
+import { readSupabaseSecretKey } from "@/lib/supabase/env";
+import { clientIp, hashIp } from "@/lib/waitlist/ip";
+import "@/components/check-up/check-up.css";
+
+type Params = Promise<Record<string, string | string[] | undefined>>;
+
+function readParams(params: Record<string, string | string[] | undefined>) {
+  const place = typeof params.place === "string" ? params.place : null;
+  const phrase = cleanQuery(params.q, 60);
+  return { place, phrase };
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Params }): Promise<Metadata> {
+  const { place } = readParams(await searchParams);
+  const base = {
+    title: "Free Google profile check-up",
+    description:
+      "See how your Google Business Profile looks to new customers, how you compare with the top businesses near you, and what to fix first. Free, no sign-up.",
+  };
+  // Results are about one business and fetched live, so they stay out of search engines.
+  return place ? { ...base, title: "Your Google profile check-up", robots: { index: false, follow: false } } : base;
+}
+
+export default async function CheckUpPage({ searchParams }: { searchParams: Params }) {
+  const { place, phrase } = readParams(await searchParams);
+  const enabled = placesFromEnv() !== null;
+
+  if (!place || !phrase) {
+    return (
+      <main className="cu">
+        <CheckUpStart enabled={enabled} />
+      </main>
+    );
+  }
+
+  return (
+    <main className="cu">
+      <Suspense key={`${place}:${phrase}`} fallback={<Checking phrase={phrase} />}>
+        <Results placeId={place} phrase={phrase} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Results({ placeId, phrase }: { placeId: string; phrase: string }) {
+  const places = placesFromEnv();
+  if (!places) return <CheckUpProblem kind="off" />;
+
+  try {
+    const ipHash = hashIp(clientIp(await headers()), readSupabaseSecretKey() ?? "check-up");
+    const usage = await takeUsage(usageStore(), "check", ipHash, { sitePerDay: dailyLimitFromEnv() });
+    if (!usage.ok) return <CheckUpProblem kind={usage.reason === "visitor" ? "visitor-limit" : "site-limit"} />;
+
+    const fake = process.env.CHECK_UP_FAKE_PLACES === "1" && process.env.NODE_ENV !== "production";
+    const view = await runCheckUp({ places, readSite: fake ? async () => "mismatch" : readWebsite }, placeId, phrase);
+    if (!view) return <CheckUpProblem kind="not-found" />;
+    return <CheckUpResults view={view} />;
+  } catch (error) {
+    console.error("Check-up failed:", error);
+    return <CheckUpProblem kind="error" />;
+  }
+}

@@ -54,6 +54,14 @@ export default function PrivacyPage() {
         secure and working. We count page visits with Vercel Web Analytics, which uses no cookies and
         doesn’t identify you. We don’t use advertising trackers.
       </p>
+      <h3>The free Google profile check-up</h3>
+      <p>
+        When you run the check-up, we look up the business’s public Google profile and its website for that one
+        visit and don’t keep what we find. To limit use, we keep a one-way scrambled version of your IP address and
+        the time. Replies you paste into the reply check are checked in your browser and never sent to us. If you
+        join early access from the check-up, we also keep the Google ID of the business you checked and whether you
+        asked for a re-check link.
+      </p>
 
       <h2>2. How we use information</h2>
       <ul>

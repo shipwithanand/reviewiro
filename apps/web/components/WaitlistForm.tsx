@@ -23,12 +23,18 @@ export function WaitlistForm({
   tone = "light",
   compact = false,
   onJoined,
+  placeId,
+  recheckOption = false,
 }: {
   source: WaitlistSource;
   tone?: "light" | "dark";
   /** Email only: hides the optional business fields (used by the corner card). */
   compact?: boolean;
   onJoined?: () => void;
+  /** From the free check-up: the business checked, so a re-check link can be sent later. */
+  placeId?: string;
+  /** Shows "Also email me a link to re-check my profile in 30 days". Needs placeId. */
+  recheckOption?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<WaitlistState, FormData>(joinWaitlistAction, {});
   useEffect(() => {
@@ -55,6 +61,7 @@ export function WaitlistForm({
   return (
     <form className={`waitlist waitlist-${tone}`} action={formAction} noValidate>
       <input type="hidden" name="source" value={source} />
+      {placeId && <input type="hidden" name="placeId" value={placeId} />}
       {/* Bots fill in every field. People never see this one. */}
       <div className="waitlist-hp" aria-hidden="true">
         <label htmlFor={id(HONEYPOT_FIELD)}>Leave this empty</label>
@@ -134,6 +141,13 @@ export function WaitlistForm({
           )}
         </div>
       </div>
+      )}
+
+      {placeId && recheckOption && (
+        <label className="waitlist-check-row" htmlFor={id("recheck")}>
+          <input id={id("recheck")} name="recheck" type="checkbox" value="yes" defaultChecked />
+          <span>Also email me a link to check my profile again in 30 days</span>
+        </label>
       )}
 
       {state.message && (

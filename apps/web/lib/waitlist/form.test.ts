@@ -11,7 +11,7 @@ describe("the early-access form", () => {
   it("needs only an email", () => {
     expect(parseWaitlistForm(form({ email: "  Owner@MapleGrove.test ", source: "home" }))).toEqual({
       ok: true,
-      value: { email: "owner@maplegrove.test", businessName: null, businessType: null, source: "home" },
+      value: { email: "owner@maplegrove.test", businessName: null, businessType: null, source: "home", placeId: null, recheckRequested: false },
     });
   });
 
@@ -21,7 +21,7 @@ describe("the early-access form", () => {
     );
     expect(parsed).toEqual({
       ok: true,
-      value: { email: "a@b.test", businessName: "Maple Grove Dental", businessType: "dental", source: "early-access" },
+      value: { email: "a@b.test", businessName: "Maple Grove Dental", businessType: "dental", source: "early-access", placeId: null, recheckRequested: false },
     });
   });
 
@@ -55,6 +55,16 @@ describe("the early-access form", () => {
   it("falls back to the early-access page for an unknown source", () => {
     expect(parseWaitlistForm(form({ email: "a@b.test", source: "elsewhere" }))).toMatchObject({
       value: { source: "early-access" },
+    });
+  });
+
+  it("keeps the place ID and re-check choice from the check-up, and drops a bad ID", () => {
+    expect(
+      parseWaitlistForm(form({ email: "a@b.test", source: "check-up", placeId: "ChIJN1t_tDeuEmsRUsoyG83frY4", recheck: "yes" })),
+    ).toMatchObject({ ok: true, value: { source: "check-up", placeId: "ChIJN1t_tDeuEmsRUsoyG83frY4", recheckRequested: true } });
+    expect(parseWaitlistForm(form({ email: "a@b.test", placeId: "nope'; drop", recheck: "yes" }))).toMatchObject({
+      ok: true,
+      value: { placeId: null, recheckRequested: false },
     });
   });
 });

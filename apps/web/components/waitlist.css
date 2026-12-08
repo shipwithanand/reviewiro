@@ -106,3 +106,7 @@ select.waitlist-input {
 @media (max-width: 640px) {
   .ea-card { right: 16px; left: 16px; bottom: 16px; width: auto; padding: 20px; }
 }
+
+/* The re-check choice on the check-up's sign-up. */
+.waitlist-check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 21px; cursor: pointer; }
+.waitlist-check-row input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--teal); flex: none; }
