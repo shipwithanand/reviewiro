@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Check, Grade } from "@reviewiro/core";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import type { CheckUpView } from "@/lib/check-up/service";
+import { GradeBar } from "./GradeBar";
 import { ScoreRing } from "./ScoreRing";
 
 const GRADE_LABEL: Record<Grade, string> = { fix: "Fix first", worth: "Worth fixing", good: "Looks good" };
@@ -22,12 +23,6 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
   const { result, business, phrase } = view;
   const { counts, score, level, headline } = result;
   const tone = score >= 70 ? "good" : score >= 40 ? "worth" : "fix";
-  const nextStep =
-    counts.fix > 0
-      ? `Start with the ${counts.fix === 1 ? "red item" : `${counts.fix} red items`} below. ${counts.fix === 1 ? "It raises" : "They raise"} your score most.`
-      : counts.worth > 0
-        ? "Nothing urgent. A few small changes below would help."
-        : "Keep doing what you’re doing. Here’s how to stay ahead.";
   const allGood = counts.fix === 0 && counts.worth === 0;
   const groups: Grade[] = ["fix", "worth", "good"];
   const c = result.comparison;
@@ -35,77 +30,100 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
   return (
     <div className="container cu-results">
       <p className="cu-print-only">Reviewiro · Free Google profile check-up · reviewiro.com/check-up</p>
-      <header className="cu-results-head">
-        <div className="cu-head-text">
+      <section className="card cu-top" aria-label="Your check-up">
+        <div className="cu-top-text">
           <p className="cu-eyebrow">Google profile check-up</p>
           <h1 className="cu-biz">{business.name}</h1>
           <p className="cu-meta" suppressHydrationWarning>
             {shortAddress(business.address)} <span aria-hidden="true">·</span> Search “{phrase}” <span aria-hidden="true">·</span>{" "}
             {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
           </p>
+          <div className="cu-row-btns cu-top-btns">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
+              <DownloadIcon /> Download PDF
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true))}
+            >
+              <LinkIcon /> {copied ? "Link copied" : "Copy link"}
+            </button>
+            <a className="btn btn-ghost btn-sm" href="/check-up">
+              Check another business
+            </a>
+          </div>
         </div>
-        <div className="cu-head-actions">
-          <button type="button" className="cu-icon-btn" onClick={() => window.print()}>
-            <DownloadIcon /> PDF
-          </button>
-          <button
-            type="button"
-            className="cu-icon-btn"
-            onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true))}
-          >
-            <LinkIcon /> {copied ? "Copied" : "Copy link"}
-          </button>
-          <a className="cu-icon-btn" href="/check-up">
-            New check-up
-          </a>
+        <div className="cu-top-score">
+          <ScoreRing score={score} />
+          <div>
+            <p className="cu-top-level">Your score</p>
+            <p className="cu-fine-left">
+              Score from the {result.checks.length} checks we can see on Google. Ours, not Google’s.
+            </p>
+          </div>
         </div>
-      </header>
-
-      <section className={`cu-hero cu-hero-${tone}`} aria-label="Your score">
-        <ScoreRing score={score} />
-        <div className="cu-hero-text">
-          <p className="cu-hero-level">{level}</p>
-          <h2 className="cu-hero-headline">{headline}</h2>
-          <p className="cu-hero-sub">{nextStep}</p>
-          <ul className="cu-tally" aria-label="Checks by grade">
-            {groups.map((g) => (
-              <li key={g}>
-                <a href={`#${g}`} className={`cu-tally-${g}${counts[g] === 0 ? " cu-tally-zero" : ""}`}>
-                  <span className={`cu-tally-dot cu-bar-${g}`} aria-hidden="true" />
-                  <b>{counts[g]}</b> {GRADE_LABEL[g].toLowerCase()}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="cu-hero-note">Score from the {result.checks.length} checks we can see on Google. Ours, not Google’s.</p>
       </section>
 
-      {c.count > 0 && (
-        <section className="card cu-vs" aria-label="Compared with the top 3">
-          <div className="cu-vs-head">
-            <h2>
-              You vs the top {c.count} for “{phrase}” nearby
-            </h2>
-            <p className="cu-vs-line">{c.summary}</p>
+      <section className="card cu-summary" aria-label="Summary">
+        <div>
+          <span className={`cu-pill ${tone} cu-level`}>{level}</span>
+          <h2 className="cu-headline">{headline}</h2>
+          <GradeBar counts={counts} />
+          <div className="cu-counts">
+            {groups.map((g) => (
+              <a key={g} href={`#${g}`} className={`cu-count cu-count-${g}`}>
+                <b>{counts[g]}</b>
+                <span>{GRADE_LABEL[g]}</span>
+              </a>
+            ))}
           </div>
-          <div className="cu-vs-grid">
-            <Stat
-              label="Reviews"
-              you={c.you.reviewCount ?? 0}
-              them={c.neighbors.reviewCount}
-              format={(n) => n.toLocaleString("en-US")}
-            />
-            <Stat label="Star rating" you={c.you.rating} them={c.neighbors.rating} format={(n) => `${n.toFixed(1)} ★`} max={5} />
-            <PhotoStat you={c.you.photos} them={c.neighbors.photos} />
-          </div>
-          {view.comparedWith.length > 0 && (
-            <p className="cu-fine-left">
-              Top 3 average of {joinNames(view.comparedWith)}. Google shows us at most 10 photos per business.
-            </p>
-          )}
-        </section>
-      )}
+          <p className="cu-legend">
+            <strong className="t-fix">Fix first</strong> hurts how often you show up, or puts people off.{" "}
+            <strong className="t-worth">Worth fixing</strong> helps you get chosen. <strong className="t-good">Looks good</strong>{" "}
+            needs nothing.
+          </p>
+        </div>
+
+        <div className="cu-compare">
+          <h2>
+            You vs the top {c.count || 3} for “{phrase}” near you
+          </h2>
+          {c.count > 0 ? (
+            <table>
+              <thead>
+                <tr>
+                  <th />
+                  <th>You</th>
+                  <th>Top {c.count} average</th>
+                </tr>
+              </thead>
+              <tbody>
+                <Row
+                  label="Reviews"
+                  you={c.you.reviewCount?.toLocaleString("en-US") ?? "–"}
+                  them={c.neighbors.reviewCount?.toLocaleString("en-US") ?? "–"}
+                  behind={(c.you.reviewCount ?? 0) < (c.neighbors.reviewCount ?? 0) * 0.9}
+                />
+                <Row
+                  label="Star rating"
+                  you={c.you.rating ? `${c.you.rating.toFixed(1)} ★` : "–"}
+                  them={c.neighbors.rating ? `${c.neighbors.rating.toFixed(1)} ★` : "–"}
+                  behind={(c.you.rating ?? 0) < (c.neighbors.rating ?? 0) - 0.15}
+                />
+                {c.you.holidayHours !== null && (
+                  <Row label="Holiday hours set" you={c.you.holidayHours ? "Yes" : "No"} them={c.neighbors.holidayHours ?? "–"} behind={!c.you.holidayHours} />
+                )}
+                <Row label="Photos" you={c.you.photos} them={c.neighbors.photos ?? "–"} behind={c.you.photos !== "10+" && c.neighbors.photos === "10+"} />
+              </tbody>
+            </table>
+          ) : null}
+          <p className="cu-soft">
+            <strong>In one line:</strong> {c.summary}
+          </p>
+          {view.comparedWith.length > 0 && <p className="cu-fine-left">Compared with {joinNames(view.comparedWith)}.</p>}
+        </div>
+      </section>
 
       <div className="cu-columns">
         <div>
@@ -178,45 +196,16 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
   );
 }
 
-function Stat({
-  label,
-  you,
-  them,
-  format,
-  max,
-}: {
-  label: string;
-  you: number | null;
-  them: number | null;
-  format: (n: number) => string;
-  max?: number;
-}) {
-  const top = max ?? Math.max(you ?? 0, them ?? 0, 1);
-  const behind = you !== null && them !== null && you < them * (max ? 0.97 : 0.9);
+function Row({ label, you, them, behind }: { label: string; you: string; them: string; behind: boolean }) {
   return (
-    <div className="cu-stat">
-      <p className="cu-stat-label">{label}</p>
-      <div className="cu-stat-row">
-        <span>You</span>
-        <div className="cu-track">
-          <i className={behind ? "cu-fill-behind" : "cu-fill-you"} style={{ width: `${((you ?? 0) / top) * 100}%` }} />
-        </div>
-        <b className={behind ? "t-fix" : undefined}>{you === null ? "–" : format(you)}</b>
-      </div>
-      <div className="cu-stat-row">
-        <span>Top 3 avg</span>
-        <div className="cu-track">
-          <i className="cu-fill-them" style={{ width: `${((them ?? 0) / top) * 100}%` }} />
-        </div>
-        <b>{them === null ? "–" : format(them)}</b>
-      </div>
-    </div>
+    <tr>
+      <td>{label}</td>
+      <td className={behind ? "t-fix" : "t-good"}>
+        <strong>{you}</strong>
+      </td>
+      <td>{them}</td>
+    </tr>
   );
-}
-
-function PhotoStat({ you, them }: { you: string; them: string | null }) {
-  const n = (v: string | null) => (v === null ? 0 : v === "10+" ? 10 : Number(v));
-  return <Stat label="Photos" you={n(you)} them={them === null ? null : n(them)} format={(v) => (v >= 10 ? "10+" : String(v))} max={10} />;
 }
 
 function DownloadIcon() {
