@@ -1,0 +1,175 @@
+/* The free review reply generator (/reply-generator). */
+
+.rg { padding-bottom: 72px; }
+.rg-results, .rg-steps, .rg-faq { padding: 0; }
+.rg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rg-kicker { font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mint); margin: 0; }
+
+/* ---------- hero */
+.rg-hero {
+  background:
+    radial-gradient(800px 360px at 85% 10%, rgba(95, 211, 180, 0.18), transparent 60%),
+    radial-gradient(600px 300px at 0% 100%, rgba(31, 122, 96, 0.35), transparent 60%),
+    var(--forest);
+  color: #fff; padding: 64px 0 132px;
+}
+.rg-hero-row { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.rg-hero h1 { color: #fff; font-size: 52px; line-height: 58px; letter-spacing: -0.03em; margin: 16px 0 18px; }
+.rg-hero h1 em { font-style: normal; color: var(--mint); }
+.rg-lede { font-size: 18px; line-height: 28px; color: rgba(255, 255, 255, 0.78); max-width: 520px; }
+
+.rg-art { position: relative; height: 260px; }
+.rg-art-review, .rg-art-reply { position: absolute; border-radius: 18px; padding: 16px 18px; font-size: 14px; line-height: 21px; }
+.rg-art-review { top: 0; left: 0; width: 78%; background: #fff; color: var(--ink); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); transform: rotate(-2deg); }
+.rg-art-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.rg-art-head div { display: grid; line-height: 18px; }
+.rg-art-reply {
+  bottom: 0; right: 0; width: 80%; background: #eafaf4; color: var(--forest);
+  border: 1px solid var(--tint-border); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3); transform: rotate(1.5deg);
+}
+.rg-art-reply p { margin: 6px 0 10px; }
+.rg-art-copy { display: inline-block; background: var(--forest); color: #fff; font-size: 12px; font-weight: 600; border-radius: 8px; padding: 4px 10px; }
+
+/* ---------- tool panel */
+.rg-body { margin-top: -96px; position: relative; }
+.rg-panel { padding: 0; overflow: hidden; box-shadow: 0 24px 60px rgba(18, 48, 43, 0.14); border-color: transparent; }
+.rg-tabs { display: flex; border-bottom: 1px solid var(--line); background: #fbfaf8; }
+.rg-tabs button {
+  flex: 1; font: inherit; font-weight: 600; font-size: 15px; padding: 18px 16px; border: 0; background: none; color: var(--ink-muted);
+  cursor: pointer; border-bottom: 3px solid transparent; display: inline-flex; gap: 8px; justify-content: center; align-items: center;
+}
+.rg-tabs button.on { color: var(--forest); border-bottom-color: var(--mint); background: #fff; }
+.rg-tabs button span { font-size: 18px; color: var(--teal); }
+.rg-panel-body { padding: 28px; display: grid; gap: 22px; }
+
+.rg-field label, .rg-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+.rg-opt { font-weight: 400; color: var(--ink-muted); font-size: 13px; }
+.rg-input {
+  width: 100%; min-height: 52px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff;
+  padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink);
+}
+.rg-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--tint-border); }
+.rg-textarea { resize: vertical; min-height: 110px; line-height: 24px; }
+.rg-select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 23px, calc(100% - 15px) 23px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.rg-search-row { display: flex; gap: 10px; }
+.rg-search-row .btn { min-height: 52px; flex: none; }
+.rg-help { font-size: 13px; color: var(--ink-muted); margin: 0; }
+.rg-error { background: var(--risk-bg); color: var(--risk); border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 0; }
+
+.rg-options { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rg-options li + li { border-top: 1px solid var(--line); }
+.rg-options button { all: unset; box-sizing: border-box; display: grid; width: 100%; padding: 12px 14px; cursor: pointer; font-size: 15px; line-height: 21px; }
+.rg-options button:hover, .rg-options button:focus-visible { background: var(--tint); }
+.rg-options span { color: var(--ink-muted); font-size: 13px; }
+
+.rg-paste { display: grid; gap: 18px; }
+.rg-paste-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rg-star-pick { display: flex; gap: 4px; }
+.rg-star-pick button { font-size: 30px; line-height: 1; border: 0; background: none; padding: 2px; cursor: pointer; color: #ddd6c9; transition: transform 0.1s; }
+.rg-star-pick button.on { color: #e9a23b; }
+.rg-star-pick button:hover { transform: scale(1.12); }
+.rg-go { min-height: 52px; font-size: 16px; justify-self: start; padding: 0 28px; }
+
+.rg-settings { border: 0; margin: 0; padding: 20px 0 0; border-top: 1px dashed var(--line); display: grid; grid-template-columns: auto auto 1fr 1fr; gap: 18px; align-items: end; }
+.rg-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 2px; }
+.rg-seg button { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: none; color: var(--ink-muted); border-radius: 9px; padding: 0 14px; min-height: 42px; cursor: pointer; white-space: nowrap; }
+.rg-seg button.on { background: var(--forest); color: #fff; box-shadow: 0 2px 6px rgba(18, 48, 43, 0.25); }
+
+/* ---------- results */
+.rg-results { margin-top: 32px; }
+.rg-biz { display: flex; align-items: center; gap: 14px; }
+.rg-biz-mark { width: 48px; height: 48px; border-radius: 14px; background: var(--forest); color: var(--mint); font-weight: 700; font-size: 22px; display: grid; place-items: center; flex: none; }
+.rg-biz-text { flex: 1; min-width: 0; }
+.rg-biz h2 { font-size: 22px; line-height: 28px; color: var(--forest); }
+.rg-biz p { font-size: 14px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rg-google-note { margin: 14px 0 18px; font-size: 14px; line-height: 21px; background: #fff8ea; border: 1px solid #f3dfb4; color: #6b4a0c; border-radius: 12px; padding: 10px 14px; }
+.rg-link { all: unset; color: var(--teal); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rg-google-note .rg-link { color: inherit; }
+
+.rg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.rg-pair { display: grid; grid-template-columns: 1fr 1.15fr; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.rg-pair.unhappy { border-color: #f0d2c4; }
+.rg-review { padding: 20px 22px; }
+.rg-review header { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.rg-review header div { display: grid; line-height: 19px; flex: 1; }
+.rg-meta { font-size: 13px; color: var(--ink-muted); }
+.rg-star-off { color: #e3ddd2; }
+.rg-review p { font-size: 15px; line-height: 23px; color: var(--ink); }
+.rg-no-words { color: var(--ink-muted); font-style: italic; }
+.rg-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: var(--teal); border: 1px solid var(--tint-border); display: grid; place-items: center; font-weight: 700; flex: none; }
+.rg-flag { font-size: 12px; font-weight: 600; background: var(--risk-bg); color: var(--risk); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+.rg-reply { background: linear-gradient(180deg, #f1faf7, #eaf7f2); border-left: 1px solid var(--tint-border); padding: 18px 22px; display: grid; gap: 10px; align-content: start; }
+.rg-reply-head { display: flex; justify-content: space-between; align-items: center; }
+.rg-reply-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); display: inline-flex; align-items: center; gap: 7px; }
+.rg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 3px rgba(95, 211, 180, 0.25); }
+.rg-writing { font-size: 13px; color: var(--teal); }
+.rg-reply-text { width: 100%; border: 1.5px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.75); padding: 12px 14px; font: inherit; font-size: 15px; line-height: 23px; color: var(--forest); resize: none; overflow: hidden; }
+.rg-reply-text:hover { border-color: var(--tint-border); }
+.rg-reply-text:focus { outline: none; border-color: var(--teal); background: #fff; }
+.rg-reply-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rg-post { margin-left: auto; font-size: 14px; text-decoration: none; }
+
+.rg-skeleton { display: grid; gap: 10px; padding: 14px; background: rgba(255, 255, 255, 0.6); border-radius: 12px; min-height: 104px; }
+.rg-skeleton span { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #d9efe7 0%, #f4fbf8 50%, #d9efe7 100%); background-size: 200% 100%; animation: rg-shimmer 1.3s infinite linear; }
+.rg-skeleton span:nth-child(2) { width: 92%; }
+.rg-skeleton span:nth-child(3) { width: 60%; }
+@keyframes rg-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.rg-loading { display: flex; gap: 16px; align-items: center; padding: 24px; }
+.rg-spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--tint-border); border-top-color: var(--teal); animation: rg-spin 0.8s linear infinite; flex: none; }
+@keyframes rg-spin { to { transform: rotate(360deg); } }
+.rg-empty { color: var(--ink-muted); }
+
+.rg-nudge { margin-top: 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; background: var(--forest); color: rgba(255, 255, 255, 0.85); border-radius: 16px; padding: 16px 20px; font-size: 15px; line-height: 22px; }
+.rg-nudge strong { color: #fff; }
+.rg-nudge .btn { flex: none; }
+
+/* ---------- below the tool */
+.rg-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; }
+.rg-step { padding: 4px 4px 0; }
+.rg-step-n { width: 34px; height: 34px; border-radius: 10px; background: var(--tint); border: 1px solid var(--tint-border); color: var(--teal); font-weight: 700; display: grid; place-items: center; }
+.rg-step h3 { font-size: 17px; margin: 14px 0 6px; color: var(--forest); }
+.rg-step p { color: var(--ink-muted); font-size: 15px; line-height: 23px; }
+
+.rg-cta {
+  margin-top: 56px; display: flex; gap: 32px; align-items: center; justify-content: space-between; border-radius: 22px; padding: 36px 40px;
+  background: radial-gradient(500px 220px at 100% 0%, rgba(95, 211, 180, 0.22), transparent 60%), var(--forest); color: rgba(255, 255, 255, 0.8);
+}
+.rg-cta h2 { color: #fff; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; margin: 10px 0 10px; }
+.rg-cta p:last-child { max-width: 560px; font-size: 16px; line-height: 25px; }
+.rg-cta .btn { flex: none; min-height: 52px; padding: 0 28px; font-size: 16px; }
+
+.rg-faq { margin-top: 56px; }
+.rg-faq h2 { font-size: 24px; color: var(--forest); margin-bottom: 18px; }
+.rg-faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+.rg-faq h3 { font-size: 16px; margin-bottom: 4px; }
+.rg-faq p { color: var(--ink-muted); font-size: 15px; line-height: 23px; }
+
+/* ---------- phone */
+@media (max-width: 900px) {
+  .rg-hero { padding: 40px 0 112px; }
+  .rg-hero-row { grid-template-columns: 1fr; }
+  .rg-hero h1 { font-size: 36px; line-height: 42px; }
+  .rg-lede { font-size: 16px; line-height: 25px; }
+  .rg-art { display: none; }
+  .rg-body { margin-top: -80px; }
+  .rg-panel-body { padding: 20px; }
+  .rg-tabs button { font-size: 14px; padding: 15px 8px; }
+  .rg-search-row { flex-direction: column; }
+  .rg-paste-row { grid-template-columns: 1fr; }
+  .rg-settings { grid-template-columns: 1fr; }
+  .rg-go { justify-self: stretch; }
+  .rg-seg { display: flex; }
+  .rg-seg button { flex: 1; }
+  .rg-pair { grid-template-columns: 1fr; }
+  .rg-reply { border-left: 0; border-top: 1px solid var(--tint-border); }
+  .rg-biz .btn { display: none; }
+  .rg-review header { flex-wrap: wrap; }
+  .rg-flag { margin-left: 48px; }
+  .rg-nudge, .rg-cta { flex-direction: column; align-items: stretch; }
+  .rg-cta { padding: 28px 22px; }
+  .rg-cta h2 { font-size: 24px; line-height: 30px; }
+  .rg-steps, .rg-faq-grid { grid-template-columns: 1fr; }
+  .rg-steps { margin-top: 40px; }
+}

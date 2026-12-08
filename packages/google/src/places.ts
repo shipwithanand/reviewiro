@@ -30,9 +30,20 @@ export interface Place {
   rating?: number;
   userRatingCount?: number;
   /** At most 5, "most relevant" first, not newest. */
-  reviews?: Array<{ publishTime?: string }>;
+  reviews?: PlaceReview[];
   /** At most 10. */
   photos?: Array<{ name: string }>;
+}
+
+/** One public review. `text` may be translated; `originalText` is as written. */
+export interface PlaceReview {
+  publishTime?: string;
+  relativePublishTimeDescription?: string;
+  rating?: number;
+  text?: { text: string; languageCode?: string };
+  originalText?: { text: string; languageCode?: string };
+  authorAttribution?: { displayName?: string };
+  googleMapsUri?: string;
 }
 
 /** Search results while the owner looks for their business (Text Search Pro). */
@@ -64,6 +75,13 @@ export const DETAILS_FIELDS = [
   "reviews",
   "photos",
 ];
+
+/**
+ * For the free reply generator: the business's reviews. Billed as Place
+ * Details Enterprise + Atmosphere, the same as a check-up's details call, so
+ * the two share one monthly allowance (see apps/web/lib/check-up/usage.ts).
+ */
+export const REVIEW_FIELDS = ["id", "displayName", "primaryTypeDisplayName", "formattedAddress", "googleMapsUri", "rating", "userRatingCount", "reviews"];
 
 /** The businesses that show up for the owner's search (Text Search Enterprise). */
 export const NEIGHBOR_FIELDS = [
