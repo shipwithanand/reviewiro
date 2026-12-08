@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       <p>
         When you run the check-up, we look up the business’s public Google profile and its website for that one
         visit and don’t keep what we find. To limit use, we keep a one-way scrambled version of your IP address and
-        the time. Replies you paste into the reply check are checked in your browser and never sent to us. If you
+        the time. If you
         join early access from the check-up, we also keep the Google ID of the business you checked and whether you
         asked for a re-check link.
       </p>

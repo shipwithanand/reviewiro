@@ -4,8 +4,8 @@
  * gradeProfile() turns what we can see of a business on Google, plus the top
  * businesses for the owner's search, into a short list of checks. Each check
  * is "fix" (fix first), "worth" (worth fixing), "good" (looks good) or is
- * left out when we can't tell. No percent score: we only see part of a
- * profile, so a number would look more precise than it is.
+ * left out when we can't tell. The percent score only counts the checks we
+ * could actually see, weighted by how much each one matters.
  *
  * Pure: no network, no clock (pass `today`). Thresholds come from consumer
  * surveys (BrightLocal 2026: 47% skip businesses under 20 reviews, 68% want
@@ -88,7 +88,9 @@ export interface Comparison {
 }
 
 export interface CheckUpResult {
-  /** "Good foundation", "Needs attention"... */
+  /** 0 to 100, from the checks we could see (see scoreChecks). */
+  score: number;
+  /** What the score means in plain words: "Strong", "Good, with room to grow"... */
   level: string;
   /** The big headline: what to do. */
   headline: string;
@@ -140,7 +142,41 @@ export function gradeProfile(input: CheckUpInput): CheckUpResult {
   const counts: Record<Grade, number> = { fix: 0, worth: 0, good: 0 };
   for (const check of checks) counts[check.grade] += 1;
 
-  return { ...summarize(counts), counts, checks, comparison: compare(input.profile, neighbors, input.today) };
+  const score = scoreChecks(checks);
+  return { score, level: scoreLevel(score), headline: summarize(counts).headline, counts, checks, comparison: compare(input.profile, neighbors, input.today) };
+}
+
+/** How much each check counts toward the score. Ranking checks weigh most. */
+export const CHECK_WEIGHTS: Record<CheckId, number> = {
+  category: 20,
+  hours: 15,
+  "review-count": 15,
+  rating: 15,
+  "recent-reviews": 10,
+  contact: 10,
+  photos: 10,
+  website: 5,
+};
+
+const GRADE_POINTS: Record<Grade, number> = { good: 1, worth: 0.5, fix: 0 };
+
+/**
+ * Percent of the possible points, over the checks we could see. A check we
+ * couldn't run (no website, no reviews yet) is left out, not counted as zero.
+ */
+export function scoreChecks(checks: Pick<Check, "id" | "grade">[]): number {
+  const possible = checks.reduce((sum, c) => sum + CHECK_WEIGHTS[c.id], 0);
+  if (possible === 0) return 0;
+  const earned = checks.reduce((sum, c) => sum + CHECK_WEIGHTS[c.id] * GRADE_POINTS[c.grade], 0);
+  return Math.round((earned / possible) * 100);
+}
+
+/** One plain line for a score. */
+export function scoreLevel(score: number): string {
+  if (score >= 85) return "Strong profile";
+  if (score >= 65) return "Good, with room to grow";
+  if (score >= 40) return "Needs some work";
+  return "Needs attention";
 }
 
 /** The label and headline for a set of counts. Also used when the reply check adds a fix. */

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   type CheckUpInput,
+  scoreChecks,
+  scoreLevel,
   type NeighborFacts,
   type ProfileFacts,
   gradeProfile,
@@ -71,7 +73,8 @@ describe("gradeProfile", () => {
     const result = run({}, { reviewCount: 60 });
     expect(grade(result, "review-count")).toBe("fix");
     expect(result.headline).toBe("1 thing to fix first.");
-    expect(result.level).toBe("Good foundation");
+    expect(result.score).toBe(85); // review count is the only fix: 15 of 100 points
+    expect(result.level).toBe("Strong profile");
   });
 
   it("orders fix first, then worth fixing, then looks good", () => {
@@ -223,5 +226,26 @@ describe("industryForPlaceType", () => {
     expect(industryForPlaceType("lawyer")).toBe("law");
     expect(industryForPlaceType("hair_salon")).toBe("other");
     expect(industryForPlaceType(null)).toBe("other");
+  });
+});
+
+describe("scoreChecks", () => {
+  it("weights checks and gives half points for worth fixing", () => {
+    expect(scoreChecks([{ id: "category", grade: "good" }, { id: "website", grade: "fix" }])).toBe(80);
+    expect(scoreChecks([{ id: "hours", grade: "worth" }])).toBe(50);
+  });
+  it("leaves out checks we couldn't run instead of counting them as zero", () => {
+    const all = run({ website: "unreadable" });
+    expect(all.checks.some((c) => c.id === "website")).toBe(false);
+    expect(all.score).toBe(scoreChecks(all.checks));
+  });
+  it("is 100 when everything we can see looks good", () => {
+    expect(run({}, { reviewCount: 300, rating: 4.8 }).score).toBe(100);
+  });
+  it("names the bands", () => {
+    expect(scoreLevel(90)).toBe("Strong profile");
+    expect(scoreLevel(70)).toBe("Good, with room to grow");
+    expect(scoreLevel(50)).toBe("Needs some work");
+    expect(scoreLevel(20)).toBe("Needs attention");
   });
 });

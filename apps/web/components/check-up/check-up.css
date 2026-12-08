@@ -74,16 +74,21 @@
 .cu-checking { width: 100%; max-width: 560px; padding: 32px; }
 .cu-checking-title { font-size: 24px; line-height: 30px; margin: 4px 0 16px; color: var(--forest); }
 .cu-steps { list-style: none; margin: 0; padding: 0; }
-.cu-steps li {
-  display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px;
-  color: var(--ink-muted); animation: cu-step 0.01s both;
-}
+.cu-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; transition: color 0.2s; }
 .cu-steps li:last-child { border-bottom: 0; }
-.cu-step-icon { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--tint-border); border-top-color: var(--teal); flex: none; animation: cu-spin 0.9s linear infinite; }
+.cu-step-icon {
+  width: 26px; height: 26px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+.cu-step-done { color: var(--ink); }
+.cu-step-done .cu-step-icon { background: var(--teal); }
+.cu-step-now { color: var(--ink); font-weight: 600; }
+.cu-step-now .cu-step-icon { border: 3px solid var(--tint-border); border-top-color: var(--teal); animation: cu-spin 0.9s linear infinite; }
+.cu-step-next { color: var(--ink-muted); }
+.cu-step-next .cu-step-icon { border: 2px solid var(--line); }
 @keyframes cu-spin { to { transform: rotate(360deg); } }
-@keyframes cu-step { from { color: var(--ink-muted); } to { color: var(--ink); font-weight: 600; } }
 .cu-did-you-know { background: var(--bg); border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 18px 0 0; }
-@media (prefers-reduced-motion: reduce) { .cu-step-icon { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cu-step-now .cu-step-icon { animation: none; } }
 
 /* ---------- results */
 .cu-results { padding-top: 32px; }
@@ -168,3 +173,53 @@
 .cu-open-link { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--teal); text-decoration: none; }
 @media (max-width: 900px) { .cu section.cu-summary { padding: 20px; } }
 .cu-form-card form > .cu-field { margin-bottom: 18px; }
+
+/* ---------- score ring, review bars */
+.cu-score-side { display: flex; gap: 24px; align-items: flex-start; }
+.cu-ring { position: relative; width: 132px; height: 132px; flex: none; }
+.cu-ring-track { fill: none; stroke: var(--bg); stroke-width: 12; }
+.cu-ring-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.cu-ring-good .cu-ring-fill { stroke: var(--teal); }
+.cu-ring-worth .cu-ring-fill { stroke: var(--worth); }
+.cu-ring-fix .cu-ring-fill { stroke: var(--fix); }
+.cu-ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+.cu-ring-num small { font-size: 18px; margin-left: 1px; color: var(--ink-muted); }
+.cu-level-line { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: var(--teal); }
+.cu-ring-worth + div .cu-level-line { color: var(--warn); }
+.cu-ring-fix + div .cu-level-line { color: var(--risk); }
+.cu-score-side .cu-headline { font-size: 30px; line-height: 36px; margin: 4px 0 14px; }
+.cu-sample-row { display: flex; gap: 18px; align-items: center; }
+.cu-sample-row .cu-ring { width: 104px; height: 104px; }
+.cu-sample-row .cu-ring svg { width: 104px; height: 104px; }
+.cu-sample-row .cu-ring-num { font-size: 30px; }
+.cu-sample-row .cu-sample-title { font-size: 18px; line-height: 24px; margin: 2px 0 8px; }
+.cu-reviews { margin: 6px 0 10px; }
+.cu-reviews p { margin: 0 0 6px; }
+.cu-rbar { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.cu-rbar div { height: 14px; background: var(--bg); border-radius: 7px; overflow: hidden; }
+.cu-rbar i { display: block; height: 100%; border-radius: 7px; }
+.cu-rbar b { text-align: right; font-size: 14px; }
+.cu-rfill-you { background: var(--teal); }
+.cu-rfill-behind { background: var(--fix); }
+.cu-rfill-them { background: #b9c4c0; }
+@media (max-width: 900px) {
+  .cu-score-side { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+  .cu-score-side .cu-headline { font-size: 26px; line-height: 32px; }
+}
+
+/* ---------- Download PDF: the browser's print, laid out for paper */
+@media print {
+  @page { margin: 14mm; }
+  .site-header, .site-footer, .cu-row-btns, .cu-cta, .cu-open, .cu-open-link, .cu-modal-back, .ea-card { display: none !important; }
+  body, .cu { background: #fff; }
+  .cu-results { padding-top: 0; }
+  .cu-summary, .cu-columns { grid-template-columns: 1fr 1fr; }
+  .cu-columns { display: block; }
+  .cu-issue, .cu-good, .card, .cu-summary { break-inside: avoid; box-shadow: none; }
+  .cu-good summary { list-style: none; }
+  .cu-good p { display: block; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (min-width: 901px) { .cu-results-head .cu-row-btns { flex-wrap: nowrap; flex: none; } }
+.cu-print-only { display: none; }
+@media print { .cu-print-only { display: block; font-weight: 700; color: var(--forest); margin: 0 0 8px; } }

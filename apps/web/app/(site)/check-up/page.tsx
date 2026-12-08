@@ -5,6 +5,7 @@ import { CheckUpStart } from "@/components/check-up/CheckUpStart";
 import { CheckUpResults } from "@/components/check-up/CheckUpResults";
 import { Checking } from "@/components/check-up/Checking";
 import { CheckUpProblem } from "@/components/check-up/CheckUpProblem";
+import { Reveal } from "@/components/check-up/Reveal";
 import { dailyLimitFromEnv, placesFromEnv } from "@/lib/check-up/config";
 import { cleanQuery, runCheckUp } from "@/lib/check-up/service";
 import { takeUsage } from "@/lib/check-up/usage";
@@ -66,7 +67,11 @@ async function Results({ placeId, phrase }: { placeId: string; phrase: string })
     const fake = process.env.CHECK_UP_FAKE_PLACES === "1" && process.env.NODE_ENV !== "production";
     const view = await runCheckUp({ places, readSite: fake ? async () => "mismatch" : readWebsite }, placeId, phrase);
     if (!view) return <CheckUpProblem kind="not-found" />;
-    return <CheckUpResults view={view} />;
+    return (
+      <Reveal phrase={phrase}>
+        <CheckUpResults view={view} />
+      </Reveal>
+    );
   } catch (error) {
     console.error("Check-up failed:", error);
     return <CheckUpProblem kind="error" />;

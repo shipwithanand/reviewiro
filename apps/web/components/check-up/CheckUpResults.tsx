@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { type Check, type Grade, summarize } from "@reviewiro/core";
+import type { Check, Grade } from "@reviewiro/core";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import type { CheckUpView } from "@/lib/check-up/service";
-import { GradeBar } from "./CheckUpStart";
-import { ReplyCheck, type ReplyCheckOutcome } from "./ReplyCheck";
+import { ScoreRing } from "./ScoreRing";
 
 const GRADE_LABEL: Record<Grade, string> = { fix: "Fix first", worth: "Worth fixing", good: "Looks good" };
 
@@ -13,33 +12,35 @@ const GRADE_LABEL: Record<Grade, string> = { fix: "Fix first", worth: "Worth fix
 const GOOGLE_PROFILE_URL = "https://business.google.com/";
 
 /**
- * The results. The top answers three questions at a glance, with no percent
- * score: how am I doing (label + headline), how much is wrong (grade counts),
- * and am I behind the businesses I'm up against (the top-3 table).
+ * The results. The top answers three questions at a glance: how am I doing
+ * (score ring + one line), what to do (headline + grade counts), and am I
+ * behind the businesses I'm up against (the top-3 comparison).
  */
 export function CheckUpResults({ view }: { view: CheckUpView }) {
-  const [reply, setReply] = useState<ReplyCheckOutcome | null>(null);
   const [joining, setJoining] = useState(false);
   const [copied, setCopied] = useState(false);
   const { result, business, phrase } = view;
-
-  // A risky reply the owner pasted counts as one more thing to fix first.
-  const replyFix = reply && reply.blocked > 0;
-  const counts = { ...result.counts, fix: result.counts.fix + (replyFix ? 1 : 0), good: result.counts.good + (reply && !replyFix ? 1 : 0) };
-  const { level, headline } = summarize(counts);
+  const { counts, score, level, headline } = result;
   const groups: Grade[] = ["fix", "worth", "good"];
   const c = result.comparison;
 
   return (
     <div className="container cu-results">
+      <p className="cu-print-only">Reviewiro · Free Google profile check-up · reviewiro.com/check-up</p>
       <div className="cu-results-head">
         <div>
           <p className="cu-small muted">
             {business.name} · {business.address} · search “{phrase}”
           </p>
-          <p className="cu-fine-left">Checked just now from your public Google profile. This is our check-up, not a Google score.</p>
+          <p className="cu-fine-left" suppressHydrationWarning>
+            Checked {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} from your public
+            Google profile (data: Google Maps). This is our check-up, not a Google score.
+          </p>
         </div>
         <div className="cu-row-btns">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
+            Download PDF
+          </button>
           <a className="btn btn-ghost btn-sm" href="/check-up">
             Check another business
           </a>
@@ -54,29 +55,30 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
       </div>
 
       <section className="card cu-summary" aria-label="Summary">
-        <div>
-          <span className={`cu-pill ${counts.fix >= 3 ? "fix" : counts.fix > 0 ? "worth" : "good"} cu-level`}>{level}</span>
-          <h1 className="cu-headline">{headline}</h1>
-          <GradeBar counts={counts} />
-          <div className="cu-counts">
-            {groups.map((g) => (
-              <a key={g} href={`#${g}`} className={`cu-count cu-count-${g}`}>
-                <b>{counts[g]}</b>
-                <span>{GRADE_LABEL[g]}</span>
-              </a>
-            ))}
+        <div className="cu-score-side">
+          <ScoreRing score={score} />
+          <div>
+            <p className="cu-level-line">{level}</p>
+            <h1 className="cu-headline">{headline}</h1>
+            <div className="cu-counts">
+              {groups.map((g) => (
+                <a key={g} href={`#${g}`} className={`cu-count cu-count-${g}`}>
+                  <b>{counts[g]}</b>
+                  <span>{GRADE_LABEL[g]}</span>
+                </a>
+              ))}
+            </div>
+            <p className="cu-legend">Score from the {result.checks.length} checks we can see from outside. Fixing the red ones first raises it most.</p>
           </div>
-          <p className="cu-legend">
-            <strong className="t-fix">Fix first</strong> hurts how often you show up, or puts people off.{" "}
-            <strong className="t-worth">Worth fixing</strong> helps you get chosen. <strong className="t-good">Looks good</strong>{" "}
-            needs nothing.
-          </p>
         </div>
 
         <div className="cu-compare">
           <h2>
             You vs the top {c.count || 3} for “{phrase}” near you
           </h2>
+          {c.count > 0 && c.neighbors.reviewCount !== null && (
+            <ReviewBars you={c.you.reviewCount ?? 0} them={c.neighbors.reviewCount} />
+          )}
           {c.count > 0 ? (
             <table>
               <thead>
@@ -87,7 +89,6 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
                 </tr>
               </thead>
               <tbody>
-                <Row label="Reviews" you={c.you.reviewCount?.toLocaleString("en-US") ?? "–"} them={c.neighbors.reviewCount?.toLocaleString("en-US") ?? "–"} behind={(c.you.reviewCount ?? 0) < (c.neighbors.reviewCount ?? 0) * 0.9} />
                 <Row label="Star rating" you={c.you.rating ? `${c.you.rating.toFixed(1)} ★` : "–"} them={c.neighbors.rating ? `${c.neighbors.rating.toFixed(1)} ★` : "–"} behind={(c.you.rating ?? 0) < (c.neighbors.rating ?? 0) - 0.15} />
                 {c.you.holidayHours !== null && (
                   <Row label="Holiday hours set" you={c.you.holidayHours ? "Yes" : "No"} them={c.neighbors.holidayHours ?? "–"} behind={!c.you.holidayHours} />
@@ -107,22 +108,13 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
         <div>
           {groups.map((g) => {
             const checks = result.checks.filter((check) => check.grade === g);
-            const showReply = g === "fix" && replyFix;
-            if (checks.length === 0 && !showReply) return null;
+            if (checks.length === 0) return null;
             return (
               <div key={g} id={g} className="cu-group">
                 <h2 className="cu-group-title">
                   <span className={`cu-dot cu-bar-${g}`} aria-hidden="true" />
                   {GRADE_LABEL[g]}
                 </h2>
-                {showReply && (
-                  <article className="cu-issue cu-issue-fix">
-                    <span className="cu-pill fix">Fix first · Reply check</span>
-                    <h3>The reply you pasted has {reply!.blocked === 1 ? "something" : `${reply!.blocked} things`} to change</h3>
-                    <p>Replies stay public. Anything Google doesn't allow can get the reply held, and arguing back puts off people reading.</p>
-                    <p className="cu-how">See the marked words and a safe version in the reply check. Edit the reply on Google in about a minute.</p>
-                  </article>
-                )}
                 {checks.map((check) => (g === "good" ? <GoodRow key={check.id} check={check} /> : <Issue key={check.id} check={check} />))}
               </div>
             );
@@ -130,8 +122,6 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
         </div>
 
         <aside className="cu-side">
-          <ReplyCheck industry={view.industry} businessName={business.name} phone={business.phone} onChecked={setReply} />
-
           <div className="card cu-cant-see">
             <h2>What we can’t see from outside</h2>
             <p className="cu-small muted">Google doesn’t share these publicly. Worth a quick look yourself:</p>
@@ -170,6 +160,25 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ReviewBars({ you, them }: { you: number; them: number }) {
+  const max = Math.max(you, them, 1);
+  return (
+    <div className="cu-reviews" aria-label={`Reviews: you ${you}, top 3 average ${them}`}>
+      <p className="cu-small muted">Reviews</p>
+      <div className="cu-rbar">
+        <span>You</span>
+        <div><i className={you < them * 0.9 ? "cu-rfill-behind" : "cu-rfill-you"} style={{ width: `${(you / max) * 100}%` }} /></div>
+        <b>{you.toLocaleString("en-US")}</b>
+      </div>
+      <div className="cu-rbar">
+        <span>Top 3</span>
+        <div><i className="cu-rfill-them" style={{ width: `${(them / max) * 100}%` }} /></div>
+        <b>{them.toLocaleString("en-US")}</b>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { findBusinessesAction } from "@/app/(site)/check-up/actions";
 import type { BusinessOption } from "@/lib/check-up/service";
+import { ScoreRing } from "./ScoreRing";
+import { markCheckStart } from "./timing";
 
 const CHECKS = [
   "Main category",
@@ -57,6 +59,7 @@ export function CheckUpStart({ enabled }: { enabled: boolean }) {
       return;
     }
     setPhraseError(null);
+    markCheckStart();
     startGo(() => router.push(`/check-up?place=${encodeURIComponent(picked.id)}&q=${encodeURIComponent(text)}`));
   }
 
@@ -170,14 +173,18 @@ export function CheckUpStart({ enabled }: { enabled: boolean }) {
       <aside className="cu-aside">
         <p className="cu-tag">What you’ll get · sample</p>
         <div className="card cu-sample">
-          <p className="cu-small muted">Maple Street Bistro</p>
-          <p className="cu-sample-title">Good foundation. 2 things to fix first.</p>
-          <GradeBar counts={{ fix: 2, worth: 3, good: 3 }} />
-          <p className="cu-sample-legend">
-            <span className="t-fix">2 fix first</span>
-            <span className="t-worth">3 worth fixing</span>
-            <span className="t-good">3 look good</span>
-          </p>
+          <div className="cu-sample-row">
+            <ScoreRing score={68} />
+            <div>
+              <p className="cu-small muted">Maple Street Bistro</p>
+              <p className="cu-sample-title">Good, with room to grow. 2 things to fix first.</p>
+              <p className="cu-sample-legend">
+                <span className="t-fix">2 fix first</span>
+                <span className="t-worth">3 worth fixing</span>
+                <span className="t-good">3 look good</span>
+              </p>
+            </div>
+          </div>
           <p className="cu-soft">
             Next to the top 3 for “brunch” near you: <strong>fewer reviews</strong>, same rating.
           </p>
@@ -192,8 +199,8 @@ export function CheckUpStart({ enabled }: { enabled: boolean }) {
             ))}
           </ul>
           <p className="cu-safe-box">
-            <strong>Plus: Reply check.</strong> Paste a reply you’ve posted and we’ll flag anything that could get it held
-            by Google or put off new customers.
+            <strong>A score you can trust.</strong> It only counts what we can actually see on Google, and every fix comes
+            with the reason and the steps.
           </p>
         </div>
       </aside>
@@ -205,19 +212,4 @@ export function CheckUpStart({ enabled }: { enabled: boolean }) {
 function suggestFor(typeLabel: string): string[] {
   const base = typeLabel.toLowerCase();
   return [base, `${base} near me`];
-}
-
-export function GradeBar({ counts }: { counts: { fix: number; worth: number; good: number } }) {
-  const blocks = [
-    ...Array.from({ length: counts.fix }, () => "fix"),
-    ...Array.from({ length: counts.worth }, () => "worth"),
-    ...Array.from({ length: counts.good }, () => "good"),
-  ];
-  return (
-    <div className="cu-bar" aria-hidden="true">
-      {blocks.map((kind, i) => (
-        <span key={i} className={`cu-bar-${kind}`} />
-      ))}
-    </div>
-  );
 }
