@@ -1,7 +1,7 @@
 /* The free review reply generator (/reply-generator). */
 
 .rg { padding-bottom: 72px; }
-.rg-results, .rg-steps, .rg-faq { padding: 0; }
+.rg-results { padding: 0; }
 .rg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .rg-kicker { font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mint); margin: 0; }
 
@@ -121,30 +121,14 @@
 @keyframes rg-spin { to { transform: rotate(360deg); } }
 .rg-empty { color: var(--ink-muted); }
 
-.rg-nudge { margin-top: 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; background: var(--forest); color: rgba(255, 255, 255, 0.85); border-radius: 16px; padding: 16px 20px; font-size: 15px; line-height: 22px; }
-.rg-nudge strong { color: #fff; }
-.rg-nudge .btn { flex: none; }
-
 /* ---------- below the tool */
-.rg-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; }
-.rg-step { padding: 4px 4px 0; }
-.rg-step-n { width: 34px; height: 34px; border-radius: 10px; background: var(--tint); border: 1px solid var(--tint-border); color: var(--teal); font-weight: 700; display: grid; place-items: center; }
-.rg-step h3 { font-size: 17px; margin: 14px 0 6px; color: var(--forest); }
-.rg-step p { color: var(--ink-muted); font-size: 15px; line-height: 23px; }
-
 .rg-cta {
-  margin-top: 56px; display: flex; gap: 32px; align-items: center; justify-content: space-between; border-radius: 22px; padding: 36px 40px;
+  margin-top: 48px; display: flex; gap: 32px; align-items: center; justify-content: space-between; border-radius: 22px; padding: 36px 40px;
   background: radial-gradient(500px 220px at 100% 0%, rgba(95, 211, 180, 0.22), transparent 60%), var(--forest); color: rgba(255, 255, 255, 0.8);
 }
 .rg-cta h2 { color: #fff; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; margin: 10px 0 10px; }
 .rg-cta p:last-child { max-width: 560px; font-size: 16px; line-height: 25px; }
 .rg-cta .btn { flex: none; min-height: 52px; padding: 0 28px; font-size: 16px; }
-
-.rg-faq { margin-top: 56px; }
-.rg-faq h2 { font-size: 24px; color: var(--forest); margin-bottom: 18px; }
-.rg-faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
-.rg-faq h3 { font-size: 16px; margin-bottom: 4px; }
-.rg-faq p { color: var(--ink-muted); font-size: 15px; line-height: 23px; }
 
 /* ---------- phone */
 @media (max-width: 900px) {
@@ -167,9 +151,6 @@
   .rg-biz .btn { display: none; }
   .rg-review header { flex-wrap: wrap; }
   .rg-flag { margin-left: 48px; }
-  .rg-nudge, .rg-cta { flex-direction: column; align-items: stretch; }
-  .rg-cta { padding: 28px 22px; }
+  .rg-cta { flex-direction: column; align-items: stretch; padding: 28px 22px; }
   .rg-cta h2 { font-size: 24px; line-height: 30px; }
-  .rg-steps, .rg-faq-grid { grid-template-columns: 1fr; }
-  .rg-steps { margin-top: 40px; }
 }

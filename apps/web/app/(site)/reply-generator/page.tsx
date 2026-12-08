@@ -15,31 +15,6 @@ export const metadata: Metadata = {
     "Find your business and get a ready-to-post reply to each of your Google reviews, in your tone and your customer's language. Free, no sign-up.",
 };
 
-const STEPS = [
-  { n: "1", title: "Find your business", body: "Type its name and town. We pull your reviews straight from Google." },
-  { n: "2", title: "Pick your style", body: "Warm, professional or upbeat. Short or detailed. Any language." },
-  { n: "3", title: "Copy and post", body: "Tweak a word if you like, copy it, and paste it under the review on Google." },
-];
-
-const FAQ = [
-  {
-    q: "Is it really free?",
-    a: "Yes. No sign-up and no card. You can write replies 10 times a day, and each time covers every review we pulled.",
-  },
-  {
-    q: "Why only 5 reviews?",
-    a: "Google shares up to 5 reviews per business with outside tools, the ones it picks as most relevant. For any other review, use “Paste a review”.",
-  },
-  {
-    q: "Do you post anything for me?",
-    a: "No. Nothing is posted and nothing is connected. You copy the reply and post it yourself.",
-  },
-  {
-    q: "Do you keep my reviews?",
-    a: "No. We read them from Google for this visit only and don’t store them.",
-  },
-];
-
 export default function ReplyGeneratorPage() {
   return (
     <main className="rg">
@@ -62,16 +37,6 @@ export default function ReplyGeneratorPage() {
       <div className="container rg-body">
         <ReplyGenerator placesOn={placesFromEnv() !== null} aiOn={replyModelFromEnv() !== null} />
 
-        <section className="rg-steps" aria-label="How it works">
-          {STEPS.map((s) => (
-            <div key={s.n} className="rg-step">
-              <span className="rg-step-n">{s.n}</span>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </div>
-          ))}
-        </section>
-
         <section className="rg-cta">
           <div>
             <p className="rg-kicker">Reviewiro</p>
@@ -84,18 +49,6 @@ export default function ReplyGeneratorPage() {
           <a className="btn btn-mint" href={earlyAccessHref}>
             Get early access
           </a>
-        </section>
-
-        <section className="rg-faq" aria-label="Questions">
-          <h2>Good to know</h2>
-          <div className="rg-faq-grid">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3>{f.q}</h3>
-                <p>{f.a}</p>
-              </div>
-            ))}
-          </div>
         </section>
       </div>
     </main>

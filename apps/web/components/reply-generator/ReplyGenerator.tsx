@@ -12,7 +12,6 @@ import {
 import { draftRepliesAction, findBusinessesAction, loadReviewsAction } from "@/app/(site)/reply-generator/actions";
 import type { BusinessOption } from "@/lib/check-up/service";
 import type { BusinessReviews, ReviewCard } from "@/lib/reply-generator/service";
-import { earlyAccessHref } from "@/lib/site";
 
 type Mode = "find" | "paste";
 type Settings = { tone: FreeReplyTone; length: FreeReplyLength; language: FreeReplyLanguage; signOff: string };
@@ -286,15 +285,6 @@ export function ReplyGenerator({ placesOn, aiOn }: { placesOn: boolean; aiOn: bo
         </section>
       )}
 
-      {(items.some((i) => i.reply) || pasteItem?.reply) && (
-        <div className="rg-nudge">
-          <p>
-            <strong>Tired of copying and pasting?</strong> Reviewiro writes the reply the moment a review comes in. You
-            approve it with one tap from your email.
-          </p>
-          <a className="btn btn-mint btn-sm" href={earlyAccessHref}>Get early access</a>
-        </div>
-      )}
     </div>
   );
 }
