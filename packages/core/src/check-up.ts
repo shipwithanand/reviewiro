@@ -16,10 +16,24 @@ import type { Industry } from "./industries";
 
 export type Grade = "fix" | "worth" | "good";
 
-export type CheckId = "category" | "hours" | "review-count" | "rating" | "recent-reviews" | "contact" | "photos" | "website";
+export type CheckId =
+  | "category"
+  | "hours"
+  | "review-count"
+  | "rating"
+  | "recent-reviews"
+  | "contact"
+  | "photos"
+  | "website"
+  | "name"
+  | "address";
 
 export interface ProfileFacts {
   name: string;
+  /** The address Google shows, if any. */
+  address?: string | null;
+  /** True when the business hides its address and serves an area instead. */
+  serviceArea?: boolean;
   /** Google's place type, e.g. "restaurant", and its label, e.g. "Restaurant". */
   primaryType?: string | null;
   primaryTypeLabel?: string | null;
@@ -75,6 +89,8 @@ export interface Check {
   how?: string;
   /** Anything uncertain about what we could see. */
   caveat?: string;
+  /** Score points this check would add if fixed (0 when it looks good). */
+  gain: number;
 }
 
 export interface Comparison {
@@ -86,6 +102,9 @@ export interface Comparison {
   /** One plain-English line, e.g. "Your rating matches, but they have 2.5 times more reviews." */
   summary: string;
 }
+
+/** A check before its points are worked out. */
+type Draft = Omit<Check, "gain">;
 
 export interface CheckUpResult {
   /** 0 to 100, from the checks we could see (see scoreChecks). */
@@ -134,7 +153,11 @@ export function gradeProfile(input: CheckUpInput): CheckUpResult {
     contactCheck(input.profile),
     photosCheck(input.profile),
     websiteCheck(input.website),
-  ].filter((check): check is Check => check !== null);
+    nameCheck(input.profile),
+    addressCheck(input.profile),
+  ]
+    .filter((check): check is Omit<Check, "gain"> => check !== null)
+    .map((check, _i, all) => ({ ...check, gain: pointsIfFixed(check, all) }));
 
   const order: Record<Grade, number> = { fix: 0, worth: 1, good: 2 };
   checks.sort((a, b) => order[a.grade] - order[b.grade] || (a.kind === b.kind ? 0 : a.kind === "ranking" ? -1 : 1));
@@ -156,6 +179,8 @@ export const CHECK_WEIGHTS: Record<CheckId, number> = {
   contact: 10,
   photos: 10,
   website: 5,
+  address: 10,
+  name: 5,
 };
 
 const GRADE_POINTS: Record<Grade, number> = { good: 1, worth: 0.5, fix: 0 };
@@ -169,6 +194,16 @@ export function scoreChecks(checks: Pick<Check, "id" | "grade">[]): number {
   if (possible === 0) return 0;
   const earned = checks.reduce((sum, c) => sum + CHECK_WEIGHTS[c.id] * GRADE_POINTS[c.grade], 0);
   return Math.round((earned / possible) * 100);
+}
+
+/**
+ * How many score points fixing this check would add, with everything else as
+ * it is. Rounded, so the gains may not add up exactly to 100 minus the score.
+ */
+export function pointsIfFixed(check: Pick<Check, "id" | "grade">, all: Pick<Check, "id" | "grade">[]): number {
+  const possible = all.reduce((sum, c) => sum + CHECK_WEIGHTS[c.id], 0);
+  if (possible === 0) return 0;
+  return Math.round(((CHECK_WEIGHTS[check.id] * (1 - GRADE_POINTS[check.grade])) / possible) * 100);
 }
 
 /** One plain line for a score. */
@@ -194,7 +229,7 @@ export function summarize(counts: Record<Grade, number>): { level: string; headl
 
 // ---------------------------------------------------------------- checks
 
-function categoryCheck(profile: ProfileFacts, neighbors: NeighborFacts[], phrase: string): Check {
+function categoryCheck(profile: ProfileFacts, neighbors: NeighborFacts[], phrase: string): Draft {
   const label = profile.primaryTypeLabel?.trim();
   const base = { id: "category" as const, kind: "ranking" as const };
   const extraTip = "We can't see your extra categories from outside. Check they're specific too.";
@@ -232,7 +267,7 @@ function categoryCheck(profile: ProfileFacts, neighbors: NeighborFacts[], phrase
   };
 }
 
-function hoursCheck(profile: ProfileFacts, today: string): Check {
+function hoursCheck(profile: ProfileFacts, today: string): Draft {
   const base = { id: "hours" as const, kind: "ranking" as const };
   if (profile.openDays === null) {
     return {
@@ -264,7 +299,7 @@ function hoursCheck(profile: ProfileFacts, today: string): Check {
   };
 }
 
-function reviewCountCheck(profile: ProfileFacts, neighbors: NeighborFacts[], phrase: string): Check {
+function reviewCountCheck(profile: ProfileFacts, neighbors: NeighborFacts[], phrase: string): Draft {
   const count = profile.reviewCount ?? 0;
   const avg = average(neighbors.map((n) => n.reviewCount));
   const base = { id: "review-count" as const, kind: "ranking" as const };
@@ -281,7 +316,7 @@ function reviewCountCheck(profile: ProfileFacts, neighbors: NeighborFacts[], phr
   return { ...base, grade: "good", title, why: "You have as many reviews as the businesses you're up against, or more. Keep them coming." };
 }
 
-function ratingCheck(profile: ProfileFacts, neighbors: NeighborFacts[]): Check | null {
+function ratingCheck(profile: ProfileFacts, neighbors: NeighborFacts[]): Draft | null {
   if (profile.rating == null || !profile.reviewCount) return null;
   const rating = profile.rating;
   const avg = average(neighbors.map((n) => n.rating));
@@ -309,7 +344,7 @@ function ratingCheck(profile: ProfileFacts, neighbors: NeighborFacts[]): Check |
   return { ...base, grade: "good", title: `${stars(rating)} stars, above the 4.0 most people look for`, why: "Rating is one of the things Google and customers weigh most." };
 }
 
-function recentReviewsCheck(profile: ProfileFacts, today: string): Check | null {
+function recentReviewsCheck(profile: ProfileFacts, today: string): Draft | null {
   if (!profile.reviewCount) return null;
   const base = { id: "recent-reviews" as const, kind: "ranking" as const };
   const caveat = "Google only shows us 5 of your reviews, and not always the newest.";
@@ -327,7 +362,7 @@ function recentReviewsCheck(profile: ProfileFacts, today: string): Check | null 
   };
 }
 
-function contactCheck(profile: ProfileFacts): Check {
+function contactCheck(profile: ProfileFacts): Draft {
   const base = { id: "contact" as const, kind: "conversion" as const };
   if (profile.status === "CLOSED_TEMPORARILY" || profile.status === "CLOSED_PERMANENTLY") {
     return {
@@ -359,7 +394,7 @@ function contactCheck(profile: ProfileFacts): Check {
   return { ...base, grade: "good", title: "Phone, website and open status are set", why: "People can reach you straight from Google." };
 }
 
-function photosCheck(profile: ProfileFacts): Check {
+function photosCheck(profile: ProfileFacts): Draft {
   const base = { id: "photos" as const, kind: "conversion" as const };
   const why = "Google says profiles with photos get 42% more requests for directions and 35% more website clicks.";
   if (profile.photoCount >= PHOTO_CAP) return { ...base, grade: "good", title: "10 or more photos", why };
@@ -372,7 +407,7 @@ function photosCheck(profile: ProfileFacts): Check {
   };
 }
 
-function websiteCheck(website: WebsiteFacts): Check | null {
+function websiteCheck(website: WebsiteFacts): Draft | null {
   const base = { id: "website" as const, kind: "conversion" as const };
   if (website === "none" || website === "unreadable") return null;
   if (website === "match") {
@@ -573,4 +608,68 @@ export function industryForPlaceType(type: string | null | undefined): Industry 
     return "home_services";
   }
   return "other";
+}
+
+/** Words that only belong in ads, not in a business name. */
+const PROMO_WORDS = /\b(best|#1|no\.? ?1|cheap|cheapest|top rated|near me|open 24|24\/7|discount|sale)\b/i;
+
+function nameCheck(profile: ProfileFacts): Draft | null {
+  const name = profile.name.trim();
+  if (!name || name === "Your business") return null;
+  const base = { id: "name" as const, kind: "ranking" as const };
+  const promo = name.match(PROMO_WORDS);
+  if (promo || /\d{3}[-. )]\d{3}[-. ]\d{4}|https?:|www\./i.test(name)) {
+    return {
+      ...base,
+      grade: "fix",
+      title: `Your Google name includes “${promo ? promo[0] : "a phone number or link"}”`,
+      why: "Google asks that the name match your sign. Ad words, phone numbers and links in the name can get a profile suspended.",
+      how: "In your Google profile, go to Edit profile, then Business name, and use the name on your sign.",
+    };
+  }
+  const extra = name.match(/\s[|–—-]\s(.+)$/) ?? name.match(/\s\|\s*(.+)$/);
+  const shouting = name.replace(/[^A-Za-z]/g, "").length > 4 && name === name.toUpperCase();
+  if (extra || name.length > 50 || shouting) {
+    const what = extra ? `“${extra[1]!.trim()}”` : shouting ? "all capital letters" : "a lot of extra words";
+    return {
+      ...base,
+      grade: "worth",
+      title: `Your Google name has ${extra ? `extra words: ${what}` : what}`,
+      why: "Google asks that the name match your sign. Extra words like the city or your services can get a profile flagged.",
+      how: "If that's exactly what's on your sign, you're fine. If not, change it under Edit profile, then Business name.",
+    };
+  }
+  return { ...base, grade: "good", title: "Your name looks like the name on your sign", why: "A clean, real name keeps your profile safe from suspension." };
+}
+
+function addressCheck(profile: ProfileFacts): Draft | null {
+  const base = { id: "address" as const, kind: "ranking" as const };
+  if (profile.serviceArea) {
+    return {
+      ...base,
+      grade: "good",
+      title: "You serve customers in an area, with your address hidden",
+      why: "That's right for businesses that go to their customers. Google uses your service area instead.",
+    };
+  }
+  const address = profile.address?.trim();
+  if (!address) {
+    return {
+      ...base,
+      grade: "fix",
+      title: "Google doesn't show an address for you",
+      why: "Without an address or service area, Google can't tell where you are, so you show up in fewer nearby searches.",
+      how: "In your Google profile, go to Edit profile, then Location, and add your address. If you go to customers, set a service area instead.",
+    };
+  }
+  if (!/\d/.test(address.split(",")[0] ?? "")) {
+    return {
+      ...base,
+      grade: "worth",
+      title: "Google shows only part of your address",
+      why: `We see “${address}”. A full street address helps Google and customers find you.`,
+      how: "Add the street and number under Edit profile, then Location.",
+    };
+  }
+  return { ...base, grade: "good", title: "Your full address shows on Google", why: "Your address shown in the right town is one of the strongest signals for nearby searches." };
 }

@@ -45,4 +45,16 @@ describe("takeUsage", () => {
   it("monthStart is the 1st of this month, UTC", () => {
     expect(monthStart(new Date("2026-12-08T05:00:00Z")).toISOString()).toBe("2026-12-01T00:00:00.000Z");
   });
+
+  it("stops one visitor after 10 check-ups in a day, even spread over hours", async () => {
+    const store = memoryUsageStore();
+    const limits = { sitePerDay: 100, sitePerMonth: 100 };
+    for (let i = 0; i < 10; i++) {
+      const at = new Date(Date.now() - (i + 1) * 2 * 3_600_000 + 60_000);
+      store.rows.push({ kind: "check", ipHash: "ip-a", at });
+    }
+    expect(LIMITS.check.perVisitorPerDay).toBe(10);
+    expect(await takeUsage(store, "check", "ip-a", limits)).toEqual({ ok: false, reason: "visitor-day" });
+    expect(await takeUsage(store, "check", "ip-b", limits)).toEqual({ ok: true });
+  });
 });

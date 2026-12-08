@@ -9,6 +9,8 @@ import type { Place } from "@reviewiro/google";
 export function profileFacts(place: Place): ProfileFacts {
   return {
     name: place.displayName?.text ?? "Your business",
+    address: place.formattedAddress ?? null,
+    serviceArea: place.pureServiceAreaBusiness === true,
     primaryType: place.primaryType ?? null,
     primaryTypeLabel: place.primaryTypeDisplayName?.text ?? null,
     status: place.businessStatus ?? null,

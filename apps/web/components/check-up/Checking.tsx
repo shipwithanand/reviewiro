@@ -10,7 +10,7 @@ import { MIN_CHECK_MS, checkStart } from "./timing";
 export function Checking({ phrase }: { phrase: string }) {
   const steps = [
     "Finding your Google profile",
-    "Checking your main category and hours",
+    "Checking your name, address, category and hours",
     "Counting your reviews and rating",
     `Comparing you with the top 3 for “${phrase}” near you`,
     "Reading your website",

@@ -228,3 +228,7 @@
   .cu-top-btns { display: none !important; }
   .cu .cu-summary { grid-template-columns: 1.15fr 1fr; }
 }
+
+/* points to gain on each fix */
+.cu-issue-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cu-gain { font-size: 13px; font-weight: 700; color: var(--teal); background: var(--tint); border: 1px solid var(--tint-border); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }

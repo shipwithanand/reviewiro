@@ -64,7 +64,9 @@ async function Results({ placeId, phrase }: { placeId: string; phrase: string })
     const ipHash = hashIp(clientIp(await headers()), readSupabaseSecretKey() ?? "check-up");
     const usage = await takeUsage(usageStore(), "check", ipHash, siteLimitsFromEnv().check);
     if (!usage.ok) {
-      const kind = usage.reason === "visitor" ? "visitor-limit" : usage.reason === "month" ? "month-limit" : "site-limit";
+      const kind = (
+        { visitor: "visitor-limit", "visitor-day": "visitor-day-limit", month: "month-limit", site: "site-limit" } as const
+      )[usage.reason];
       return <CheckUpProblem kind={kind} placeId={placeId} />;
     }
 

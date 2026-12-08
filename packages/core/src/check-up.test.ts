@@ -9,6 +9,7 @@ import {
   holidaysFor,
   holidaysWithin,
   industryForPlaceType,
+  pointsIfFixed,
   summarize,
 } from "./check-up";
 
@@ -17,6 +18,7 @@ const TODAY = "2026-12-07";
 function profile(overrides: Partial<ProfileFacts> = {}): ProfileFacts {
   return {
     name: "Maple Street Bistro",
+    address: "412 W Jefferson Ave, Naperville, IL 60540, USA",
     primaryType: "restaurant",
     primaryTypeLabel: "Restaurant",
     status: "OPERATIONAL",
@@ -65,7 +67,7 @@ describe("gradeProfile", () => {
     expect(grade(result, "rating")).toBe("good");
     expect(grade(result, "category")).toBe("good");
     expect(grade(result, "hours")).toBe("good");
-    expect(result.counts).toEqual({ fix: 0, worth: 1, good: 7 });
+    expect(result.counts).toEqual({ fix: 0, worth: 1, good: 9 });
     expect(result.headline).toBe("Nothing urgent. 1 thing worth fixing.");
   });
 
@@ -73,7 +75,7 @@ describe("gradeProfile", () => {
     const result = run({}, { reviewCount: 60 });
     expect(grade(result, "review-count")).toBe("fix");
     expect(result.headline).toBe("1 thing to fix first.");
-    expect(result.score).toBe(85); // review count is the only fix: 15 of 100 points
+    expect(result.score).toBe(87); // review count is the only fix: 15 of 115 points
     expect(result.level).toBe("Strong profile");
   });
 
@@ -247,5 +249,44 @@ describe("scoreChecks", () => {
     expect(scoreLevel(70)).toBe("Good, with room to grow");
     expect(scoreLevel(50)).toBe("Needs some work");
     expect(scoreLevel(20)).toBe("Needs attention");
+  });
+});
+
+describe("name check", () => {
+  const name = (n: string) => run({}, { name: n }).checks.find((c) => c.id === "name")!;
+  it("passes a plain name", () => expect(name("Maple Street Bistro").grade).toBe("good"));
+  it("flags ad words as fix first", () => {
+    expect(name("Best Brunch Naperville Near Me").grade).toBe("fix");
+    expect(name("Maple Street Bistro 630-555-0100").grade).toBe("fix");
+  });
+  it("gently flags extra words after a dash or bar", () => {
+    const check = name("Madras Idli Kadai - Fremont");
+    expect(check.grade).toBe("worth");
+    expect(check.title).toContain("Fremont");
+    expect(name("Joe's Plumbing | Drain Cleaning").grade).toBe("worth");
+  });
+  it("gently flags all capitals", () => expect(name("MAPLE STREET BISTRO").grade).toBe("worth"));
+  it("doesn't flag a hyphenated word", () => expect(name("Mother-in-Law's Kimchi").grade).toBe("good"));
+});
+
+describe("address check", () => {
+  const address = (p: Partial<ProfileFacts>) => run({}, p).checks.find((c) => c.id === "address")!;
+  it("passes a full street address", () => expect(address({}).grade).toBe("good"));
+  it("passes a service-area business with no address", () => expect(address({ address: null, serviceArea: true }).grade).toBe("good"));
+  it("flags a missing address as fix first", () => expect(address({ address: null }).grade).toBe("fix"));
+  it("flags a partial address", () => expect(address({ address: "Naperville, IL, USA" }).grade).toBe("worth"));
+});
+
+describe("points if fixed", () => {
+  it("gives each fix the points it would add, and 0 to good checks", () => {
+    const result = run({}, { reviewCount: 5 });
+    const reviews = result.checks.find((c) => c.id === "review-count")!;
+    expect(reviews.grade).toBe("fix");
+    expect(reviews.gain).toBe(13); // 15 of 115 possible points
+    expect(result.checks.filter((c) => c.grade === "good").every((c) => c.gain === 0)).toBe(true);
+  });
+  it("gives half the points for worth fixing", () => {
+    const all = [{ id: "category" as const, grade: "worth" as const }, { id: "website" as const, grade: "good" as const }];
+    expect(pointsIfFixed(all[0]!, all)).toBe(40); // 10 of 25
   });
 });

@@ -30,8 +30,9 @@ export async function findBusinessesAction(query: string): Promise<LookupState> 
   }
 }
 
-function tooBusy(reason: "visitor" | "site" | "month"): string {
+function tooBusy(reason: "visitor" | "visitor-day" | "site" | "month"): string {
   if (reason === "visitor") return "That's a lot of searches from one place. Please try again in an hour.";
+  if (reason === "visitor-day") return "That's a lot of searches from one place today. Please come back tomorrow.";
   if (reason === "month") return "Free check-ups are full for this month. They open again on the 1st.";
   return "The free check-up is very busy today. Please try again tomorrow.";
 }

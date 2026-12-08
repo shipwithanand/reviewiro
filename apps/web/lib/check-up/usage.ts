@@ -1,5 +1,6 @@
 /**
- * Limits on the free check-up. Google bills every call past its free monthly
+ * Limits on the free check-up. One visitor (hashed IP): 8 check-ups an hour,
+ * 10 a day. Google bills every call past its free monthly
  * allowance, so we cap one visitor per hour, the whole site per day, and the
  * whole site per month, all below Google's free caps (checked 2026-12-07):
  *
@@ -13,9 +14,9 @@
 
 export type UsageKind = "lookup" | "check";
 
-export const LIMITS: Record<UsageKind, { perVisitorPerHour: number; sitePerDay: number; sitePerMonth: number }> = {
-  lookup: { perVisitorPerHour: 30, sitePerDay: 150, sitePerMonth: 4500 },
-  check: { perVisitorPerHour: 8, sitePerDay: 30, sitePerMonth: 900 },
+export const LIMITS: Record<UsageKind, { perVisitorPerHour: number; perVisitorPerDay: number; sitePerDay: number; sitePerMonth: number }> = {
+  lookup: { perVisitorPerHour: 30, perVisitorPerDay: 60, sitePerDay: 150, sitePerMonth: 4500 },
+  check: { perVisitorPerHour: 8, perVisitorPerDay: 10, sitePerDay: 30, sitePerMonth: 900 },
 };
 
 export interface UsageStore {
@@ -23,7 +24,7 @@ export interface UsageStore {
   record(kind: UsageKind, ipHash: string | null): Promise<void>;
 }
 
-export type UsageResult = { ok: true } | { ok: false; reason: "visitor" | "site" | "month" };
+export type UsageResult = { ok: true } | { ok: false; reason: "visitor" | "visitor-day" | "site" | "month" };
 
 export interface SiteLimits {
   sitePerDay?: number;
@@ -47,13 +48,15 @@ export async function takeUsage(
   if (ipHash) {
     const recent = await store.countSince(kind, new Date(now.getTime() - 3_600_000), ipHash, limits.perVisitorPerHour);
     if (recent >= limits.perVisitorPerHour) return { ok: false, reason: "visitor" };
+    const today = await store.countSince(kind, new Date(now.getTime() - 86_400_000), ipHash, limits.perVisitorPerDay);
+    if (today >= limits.perVisitorPerDay) return { ok: false, reason: "visitor-day" };
   }
   const sitePerMonth = options.sitePerMonth ?? limits.sitePerMonth;
   const thisMonth = await store.countSince(kind, monthStart(now), null, sitePerMonth);
   if (thisMonth >= sitePerMonth) return { ok: false, reason: "month" };
   const sitePerDay = options.sitePerDay ?? limits.sitePerDay;
-  const today = await store.countSince(kind, new Date(now.getTime() - 86_400_000), null, sitePerDay);
-  if (today >= sitePerDay) return { ok: false, reason: "site" };
+  const siteToday = await store.countSince(kind, new Date(now.getTime() - 86_400_000), null, sitePerDay);
+  if (siteToday >= sitePerDay) return { ok: false, reason: "site" };
   await store.record(kind, ipHash);
   return { ok: true };
 }

@@ -236,9 +236,12 @@ function shortAddress(address: string): string {
 function Issue({ check }: { check: Check }) {
   return (
     <article className={`cu-issue cu-issue-${check.grade}`}>
-      <span className={`cu-pill ${check.grade}`}>
-        {GRADE_LABEL[check.grade]} · {check.kind === "ranking" ? "Helps you show up" : "Helps you get chosen"}
-      </span>
+      <div className="cu-issue-top">
+        <span className={`cu-pill ${check.grade}`}>
+          {GRADE_LABEL[check.grade]} · {check.kind === "ranking" ? "Helps you show up" : "Helps you get chosen"}
+        </span>
+        {check.gain > 0 && <span className="cu-gain">+{check.gain} points if fixed</span>}
+      </div>
       <h3>{check.title}</h3>
       <p>{check.why}</p>
       {check.how && (
