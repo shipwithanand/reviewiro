@@ -29,6 +29,21 @@ const BISTRO: Place = {
   photos: photos(7),
 };
 
+/** A profile that passes every check, for seeing the 100% page. */
+export const STRONG_ID = "FAKE_harbor_lane_kitchen";
+const STRONG: Place = {
+  ...BISTRO,
+  id: STRONG_ID,
+  displayName: { text: "Harbor Lane Kitchen" },
+  formattedAddress: "88 Water St, Naperville, IL 60540",
+  primaryType: "brunch_restaurant",
+  primaryTypeDisplayName: { text: "Brunch restaurant" },
+  rating: 4.8,
+  userRatingCount: 512,
+  reviews: [{ publishTime: days(3) }, { publishTime: days(9) }, { publishTime: days(20) }],
+  photos: photos(10),
+};
+
 const neighbor = (id: string, name: string, type: string, label: string, rating: number, count: number): Place => ({
   id,
   displayName: { text: name },
@@ -52,11 +67,12 @@ export const fakePlacesClient: PlacesClient = {
     if (options.near) return [BISTRO, ...NEIGHBORS].slice(0, options.limit);
     return [
       BISTRO,
+      STRONG,
       { ...BISTRO, id: "FAKE_maple_street_bakery", displayName: { text: "Maple Street Bakery" }, formattedAddress: "1880 Ogden Ave, Aurora, IL 60504", primaryTypeDisplayName: { text: "Bakery" } },
     ].slice(0, options.limit);
   },
   async getPlace(placeId) {
     await new Promise((r) => setTimeout(r, 900));
-    return placeId === BISTRO.id ? BISTRO : null;
+    return placeId === BISTRO.id ? BISTRO : placeId === STRONG_ID ? STRONG : null;
   },
 };

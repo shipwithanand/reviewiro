@@ -11,6 +11,7 @@ import { cleanQuery, runCheckUp } from "@/lib/check-up/service";
 import { takeUsage } from "@/lib/check-up/usage";
 import { usageStore } from "@/lib/check-up/usage-store";
 import { readWebsite } from "@/lib/check-up/website";
+import { STRONG_ID } from "@/lib/check-up/fake-places";
 import { readSupabaseSecretKey } from "@/lib/supabase/env";
 import { clientIp, hashIp } from "@/lib/waitlist/ip";
 import "@/components/check-up/check-up.css";
@@ -65,7 +66,7 @@ async function Results({ placeId, phrase }: { placeId: string; phrase: string })
     if (!usage.ok) return <CheckUpProblem kind={usage.reason === "visitor" ? "visitor-limit" : "site-limit"} />;
 
     const fake = process.env.CHECK_UP_FAKE_PLACES === "1" && process.env.NODE_ENV !== "production";
-    const view = await runCheckUp({ places, readSite: fake ? async () => "mismatch" : readWebsite }, placeId, phrase);
+    const view = await runCheckUp({ places, readSite: fake ? async () => (placeId === STRONG_ID ? "match" : "mismatch") : readWebsite }, placeId, phrase);
     if (!view) return <CheckUpProblem kind="not-found" />;
     return (
       <Reveal phrase={phrase}>
