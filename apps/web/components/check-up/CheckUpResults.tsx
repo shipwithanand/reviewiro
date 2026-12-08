@@ -59,7 +59,7 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
           <div>
             <p className="cu-top-level">Your score</p>
             <p className="cu-fine-left">
-              Score from the {result.checks.length} checks we can see on Google. Ours, not Google’s.
+              Score from the {result.checks.length} checks we can see on Google.
             </p>
           </div>
         </div>
@@ -122,6 +122,7 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
             <strong>In one line:</strong> {c.summary}
           </p>
           {view.comparedWith.length > 0 && <p className="cu-fine-left">Compared with {joinNames(view.comparedWith)}.</p>}
+          <p className="cu-attribution">Business details from Google Maps</p>
         </div>
       </section>
 
