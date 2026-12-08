@@ -6,7 +6,7 @@ import { CheckUpResults } from "@/components/check-up/CheckUpResults";
 import { Checking } from "@/components/check-up/Checking";
 import { CheckUpProblem } from "@/components/check-up/CheckUpProblem";
 import { Reveal } from "@/components/check-up/Reveal";
-import { dailyLimitFromEnv, placesFromEnv } from "@/lib/check-up/config";
+import { placesFromEnv, siteLimitsFromEnv } from "@/lib/check-up/config";
 import { cleanQuery, runCheckUp } from "@/lib/check-up/service";
 import { takeUsage } from "@/lib/check-up/usage";
 import { usageStore } from "@/lib/check-up/usage-store";
@@ -62,8 +62,11 @@ async function Results({ placeId, phrase }: { placeId: string; phrase: string })
 
   try {
     const ipHash = hashIp(clientIp(await headers()), readSupabaseSecretKey() ?? "check-up");
-    const usage = await takeUsage(usageStore(), "check", ipHash, { sitePerDay: dailyLimitFromEnv() });
-    if (!usage.ok) return <CheckUpProblem kind={usage.reason === "visitor" ? "visitor-limit" : "site-limit"} />;
+    const usage = await takeUsage(usageStore(), "check", ipHash, siteLimitsFromEnv().check);
+    if (!usage.ok) {
+      const kind = usage.reason === "visitor" ? "visitor-limit" : usage.reason === "month" ? "month-limit" : "site-limit";
+      return <CheckUpProblem kind={kind} placeId={placeId} />;
+    }
 
     const fake = process.env.CHECK_UP_FAKE_PLACES === "1" && process.env.NODE_ENV !== "production";
     const view = await runCheckUp({ places, readSite: fake ? async () => (placeId === STRONG_ID ? "match" : "mismatch") : readWebsite }, placeId, phrase);

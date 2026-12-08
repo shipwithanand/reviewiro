@@ -1,6 +1,7 @@
 import "server-only";
 import { type PlacesClient, createPlacesClient } from "@reviewiro/google";
 import { fakePlacesClient } from "./fake-places";
+import { LIMITS, type SiteLimits, type UsageKind } from "./usage";
 
 /**
  * The Places client, or null when the check-up isn't switched on yet.
@@ -13,8 +14,21 @@ export function placesFromEnv(): PlacesClient | null {
   return key ? createPlacesClient(key) : null;
 }
 
-/** Overrides the site-wide daily cap, e.g. CHECK_UP_DAILY_LIMIT=50. */
-export function dailyLimitFromEnv(): number | undefined {
-  const n = Number(process.env.CHECK_UP_DAILY_LIMIT);
+/**
+ * Site-wide caps for check-ups, from CHECK_UP_DAILY_LIMIT and
+ * CHECK_UP_MONTHLY_LIMIT (defaults in LIMITS keep Google at $0).
+ * Lookups get 5 times the room, never more than 4,500 a month.
+ */
+export function siteLimitsFromEnv(): Record<UsageKind, SiteLimits> {
+  const daily = positiveInt(process.env.CHECK_UP_DAILY_LIMIT) ?? LIMITS.check.sitePerDay;
+  const monthly = positiveInt(process.env.CHECK_UP_MONTHLY_LIMIT) ?? LIMITS.check.sitePerMonth;
+  return {
+    check: { sitePerDay: daily, sitePerMonth: monthly },
+    lookup: { sitePerDay: daily * 5, sitePerMonth: Math.min(monthly * 5, LIMITS.lookup.sitePerMonth) },
+  };
+}
+
+function positiveInt(value: string | undefined): number | undefined {
+  const n = Number(value);
   return Number.isInteger(n) && n > 0 ? n : undefined;
 }

@@ -344,6 +344,13 @@ async function handleRest(req, res, url) {
   if (!rows) return send(res, 404, { message: `fake-supabase: no table ${table}` });
   const where = parseFilters(url);
 
+  if (req.method === "HEAD") {
+    // select(..., { count: "exact", head: true })
+    const n = rows.filter((r) => matchesAll(r, where)).length;
+    res.writeHead(200, { "content-range": n === 0 ? "*/0" : `0-${n - 1}/${n}` });
+    return res.end();
+  }
+
   if (req.method === "GET") {
     return reply(req, res, sortAndLimit(rows.filter((r) => matchesAll(r, where)), url).map((r) => computed(table, r)));
   }

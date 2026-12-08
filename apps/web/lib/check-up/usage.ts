@@ -1,13 +1,21 @@
 /**
- * Limits on the free check-up. Every lookup and check-up costs money (Google
- * bills per call), so we cap one visitor per hour and the whole site per day.
+ * Limits on the free check-up. Google bills every call past its free monthly
+ * allowance, so we cap one visitor per hour, the whole site per day, and the
+ * whole site per month, all below Google's free caps (checked 2026-12-07):
+ *
+ *   lookup = 1 Text Search Pro call            → 5,000 free a month
+ *   check  = 1 Place Details Enterprise + Atmosphere call
+ *          + 1 Text Search Enterprise call     → 1,000 free a month each
+ *
+ * Defaults: 30 check-ups a day and 900 a month (Google suggests a daily cap of
+ * free monthly ÷ 31, so 32), lookups 5 times that (150 a day, 4,500 a month).
  */
 
 export type UsageKind = "lookup" | "check";
 
-export const LIMITS: Record<UsageKind, { perVisitorPerHour: number; sitePerDay: number }> = {
-  lookup: { perVisitorPerHour: 30, sitePerDay: 600 },
-  check: { perVisitorPerHour: 8, sitePerDay: 150 },
+export const LIMITS: Record<UsageKind, { perVisitorPerHour: number; sitePerDay: number; sitePerMonth: number }> = {
+  lookup: { perVisitorPerHour: 30, sitePerDay: 150, sitePerMonth: 4500 },
+  check: { perVisitorPerHour: 8, sitePerDay: 30, sitePerMonth: 900 },
 };
 
 export interface UsageStore {
@@ -15,14 +23,24 @@ export interface UsageStore {
   record(kind: UsageKind, ipHash: string | null): Promise<void>;
 }
 
-export type UsageResult = { ok: true } | { ok: false; reason: "visitor" | "site" };
+export type UsageResult = { ok: true } | { ok: false; reason: "visitor" | "site" | "month" };
+
+export interface SiteLimits {
+  sitePerDay?: number;
+  sitePerMonth?: number;
+}
+
+/** The first moment of this calendar month, UTC. */
+export function monthStart(now: Date): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
 
 /** Checks both limits and, if there's room, counts this call. */
 export async function takeUsage(
   store: UsageStore,
   kind: UsageKind,
   ipHash: string | null,
-  options: { now?: Date; sitePerDay?: number } = {},
+  options: SiteLimits & { now?: Date } = {},
 ): Promise<UsageResult> {
   const now = options.now ?? new Date();
   const limits = LIMITS[kind];
@@ -30,6 +48,9 @@ export async function takeUsage(
     const recent = await store.countSince(kind, new Date(now.getTime() - 3_600_000), ipHash, limits.perVisitorPerHour);
     if (recent >= limits.perVisitorPerHour) return { ok: false, reason: "visitor" };
   }
+  const sitePerMonth = options.sitePerMonth ?? limits.sitePerMonth;
+  const thisMonth = await store.countSince(kind, monthStart(now), null, sitePerMonth);
+  if (thisMonth >= sitePerMonth) return { ok: false, reason: "month" };
   const sitePerDay = options.sitePerDay ?? limits.sitePerDay;
   const today = await store.countSince(kind, new Date(now.getTime() - 86_400_000), null, sitePerDay);
   if (today >= sitePerDay) return { ok: false, reason: "site" };

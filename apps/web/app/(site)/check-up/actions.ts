@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { placesFromEnv, dailyLimitFromEnv } from "@/lib/check-up/config";
+import { placesFromEnv, siteLimitsFromEnv } from "@/lib/check-up/config";
 import { cleanQuery, lookupBusinesses, type BusinessOption } from "@/lib/check-up/service";
 import { usageStore } from "@/lib/check-up/usage-store";
 import { takeUsage } from "@/lib/check-up/usage";
@@ -19,9 +19,7 @@ export async function findBusinessesAction(query: string): Promise<LookupState> 
 
   try {
     const ipHash = hashIp(clientIp(await headers()), readSupabaseSecretKey() ?? "check-up");
-    // Finding the business is cheaper than a check-up, so it gets 4 times the daily room.
-    const daily = dailyLimitFromEnv();
-    const usage = await takeUsage(usageStore(), "lookup", ipHash, { sitePerDay: daily ? daily * 4 : undefined });
+    const usage = await takeUsage(usageStore(), "lookup", ipHash, siteLimitsFromEnv().lookup);
     if (!usage.ok) return { message: tooBusy(usage.reason) };
     const options = await lookupBusinesses(places, text);
     if (options.length === 0) return { options, message: "We couldn't find that on Google. Try adding your town, or the name as it shows on Google Maps." };
@@ -32,8 +30,8 @@ export async function findBusinessesAction(query: string): Promise<LookupState> 
   }
 }
 
-function tooBusy(reason: "visitor" | "site"): string {
-  return reason === "visitor"
-    ? "That's a lot of searches from one place. Please try again in an hour."
-    : "The free check-up is very busy today. Please try again tomorrow.";
+function tooBusy(reason: "visitor" | "site" | "month"): string {
+  if (reason === "visitor") return "That's a lot of searches from one place. Please try again in an hour.";
+  if (reason === "month") return "Free check-ups are full for this month. They open again on the 1st.";
+  return "The free check-up is very busy today. Please try again tomorrow.";
 }

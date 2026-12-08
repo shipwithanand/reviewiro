@@ -7,11 +7,12 @@ import type { UsageStore } from "./usage";
 export function supabaseUsageStore(admin: SupabaseClient<Database>): UsageStore {
   return {
     async countSince(kind, since, ipHash, limit) {
-      let query = admin.from("check_up_usage").select("id").eq("kind", kind).gte("created_at", since.toISOString());
+      // A head count, so a month of rows isn't cut off at the API's row limit.
+      let query = admin.from("check_up_usage").select("id", { count: "exact", head: true }).eq("kind", kind).gte("created_at", since.toISOString());
       if (ipHash) query = query.eq("ip_hash", ipHash);
-      const { data, error } = await query.limit(limit);
+      const { count, error } = await query;
       if (error) throw new Error(`Couldn't count check-ups: ${error.message}`);
-      return data.length;
+      return Math.min(count ?? 0, limit);
     },
     async record(kind, ipHash) {
       const { error } = await admin.from("check_up_usage").insert({ kind, ip_hash: ipHash });
