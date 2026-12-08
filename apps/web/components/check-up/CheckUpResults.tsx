@@ -89,6 +89,20 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
           <h2>
             You vs the top {c.count || 3} for “{phrase}” near you
           </h2>
+          {view.rankDepth > 0 && (
+            <p className={`cu-rank ${view.rank && view.rank <= 3 ? "cu-rank-top" : ""}`}>
+              {view.rank ? (
+                <>
+                  You’re <b>#{view.rank}</b> on Google for “{phrase}” near you
+                </>
+              ) : (
+                <>
+                  You’re <b>not in the top {view.rankDepth}</b> on Google for “{phrase}” near you
+                </>
+              )}
+              <span>Searched from your address. Customers in other spots may see a different order.</span>
+            </p>
+          )}
           {c.count > 0 ? (
             <table>
               <thead>

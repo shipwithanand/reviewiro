@@ -233,3 +233,10 @@
 .cu-issue-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cu-gain { font-size: 13px; font-weight: 700; color: var(--teal); background: var(--tint); border: 1px solid var(--tint-border); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 .cu-attribution { margin: 10px 0 0; font-size: 12px; color: var(--ink-muted); }
+
+/* where you come in Google's results */
+.cu-rank { margin: 4px 0 12px; font-size: 15px; line-height: 22px; background: var(--warn-bg); color: var(--ink); border-radius: 12px; padding: 10px 14px; }
+.cu-rank b { font-size: 18px; color: var(--warn); }
+.cu-rank-top { background: var(--tint); }
+.cu-rank-top b { color: var(--teal); }
+.cu-rank span { display: block; font-size: 12px; line-height: 17px; color: var(--ink-muted); margin-top: 2px; }

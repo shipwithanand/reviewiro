@@ -64,7 +64,7 @@ const NEIGHBORS = [
 export const fakePlacesClient: PlacesClient = {
   async searchText(query, options) {
     await new Promise((r) => setTimeout(r, 400));
-    if (options.near) return [BISTRO, ...NEIGHBORS].slice(0, options.limit);
+    if (options.near) return [...NEIGHBORS, BISTRO, STRONG].slice(0, options.limit);
     return [
       BISTRO,
       STRONG,

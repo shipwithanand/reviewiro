@@ -27,6 +27,14 @@ export interface CheckUpView {
   phrase: string;
   /** Names of the businesses we compared with, so the owner can see who. */
   comparedWith: string[];
+  /**
+   * Where the business came in Google's results for the phrase, searched
+   * around its own address: 1-based, or null when it wasn't in the first
+   * RANK_DEPTH results (or we couldn't search).
+   */
+  rank: number | null;
+  /** How many results we looked through (0 when we couldn't search). */
+  rankDepth: number;
   result: CheckUpResult;
   /** Starting rule pack for the reply check. */
   industry: Industry;
@@ -40,6 +48,8 @@ export interface CheckUpDeps {
 
 /** How far around the business to look for the top businesses for the search. */
 const NEARBY_METERS = 8000;
+/** Results to look through for the rank. Same single call (billed per request), just a bigger page. */
+export const RANK_DEPTH = 20;
 
 export function cleanQuery(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
@@ -69,13 +79,14 @@ export async function runCheckUp(deps: CheckUpDeps, placeId: string, phrase: str
     place.location
       ? deps.places.searchText(phrase, {
           fields: NEIGHBOR_FIELDS,
-          limit: 4,
+          limit: RANK_DEPTH,
           near: { latitude: place.location.latitude, longitude: place.location.longitude, radiusMeters: NEARBY_METERS },
         })
       : Promise.resolve([]),
     deps.readSite(place.websiteUri ?? null, place.nationalPhoneNumber ?? null),
   ]);
   const neighbors = nearby.filter((p) => p.id !== place.id).slice(0, 3);
+  const position = nearby.findIndex((p) => p.id === place.id);
 
   const result = gradeProfile({
     profile: profileFacts(place),
@@ -95,6 +106,8 @@ export async function runCheckUp(deps: CheckUpDeps, placeId: string, phrase: str
     },
     phrase,
     comparedWith: neighbors.map((n) => n.displayName?.text ?? "").filter(Boolean),
+    rank: position >= 0 ? position + 1 : null,
+    rankDepth: nearby.length,
     result,
     industry: industryForPlaceType(place.primaryType),
   };

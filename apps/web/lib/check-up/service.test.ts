@@ -17,6 +17,23 @@ describe("runCheckUp", () => {
     expect(ids).toContain("recent-reviews:worth");
   });
 
+  it("finds where the business comes in the results for the search, from one call", async () => {
+    const searchText = vi.spyOn(fakePlacesClient, "searchText");
+    const view = await runCheckUp(deps, "FAKE_maple_street_bistro", "brunch");
+    expect(view!.rank).toBe(4);
+    expect(view!.rankDepth).toBe(5);
+    expect(searchText).toHaveBeenCalledTimes(1);
+    expect(searchText.mock.calls[0]![1].limit).toBe(20);
+    searchText.mockRestore();
+  });
+
+  it("gives no rank when the business isn't in the results", async () => {
+    const places = { ...fakePlacesClient, searchText: async () => [] };
+    const view = await runCheckUp({ ...deps, places }, "FAKE_maple_street_bistro", "brunch");
+    expect(view!.rank).toBeNull();
+    expect(view!.rankDepth).toBe(0);
+  });
+
   it("returns null for an unknown or malformed place", async () => {
     expect(await runCheckUp(deps, "FAKE_nobody_here_at_all", "brunch")).toBeNull();
     expect(await runCheckUp(deps, "../x", "brunch")).toBeNull();
