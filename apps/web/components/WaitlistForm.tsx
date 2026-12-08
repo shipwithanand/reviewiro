@@ -23,12 +23,21 @@ export function WaitlistForm({
   tone = "light",
   compact = false,
   onJoined,
+  placeId,
+  recheckOption = false,
+  sendCheckUp = false,
 }: {
   source: WaitlistSource;
   tone?: "light" | "dark";
   /** Email only: hides the optional business fields (used by the corner card). */
   compact?: boolean;
   onJoined?: () => void;
+  /** From the free check-up: the business checked, so a re-check link can be sent later. */
+  placeId?: string;
+  /** Shows "Also email me a link to re-check my profile in 30 days". Needs placeId. */
+  recheckOption?: boolean;
+  /** Check-ups were full: always ask for a check-up link later (no checkbox). Needs placeId. */
+  sendCheckUp?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<WaitlistState, FormData>(joinWaitlistAction, {});
   useEffect(() => {
@@ -55,6 +64,8 @@ export function WaitlistForm({
   return (
     <form className={`waitlist waitlist-${tone}`} action={formAction} noValidate>
       <input type="hidden" name="source" value={source} />
+      {placeId && <input type="hidden" name="placeId" value={placeId} />}
+      {placeId && sendCheckUp && <input type="hidden" name="recheck" value="yes" />}
       {/* Bots fill in every field. People never see this one. */}
       <div className="waitlist-hp" aria-hidden="true">
         <label htmlFor={id(HONEYPOT_FIELD)}>Leave this empty</label>
@@ -136,6 +147,13 @@ export function WaitlistForm({
       </div>
       )}
 
+      {placeId && recheckOption && (
+        <label className="waitlist-check-row" htmlFor={id("recheck")}>
+          <input id={id("recheck")} name="recheck" type="checkbox" value="yes" defaultChecked />
+          <span>Also email me a link to check my profile again in 30 days</span>
+        </label>
+      )}
+
       {state.message && (
         <p className="waitlist-message" role="alert">
           {state.message}
@@ -143,7 +161,7 @@ export function WaitlistForm({
       )}
 
       <button type="submit" className={`btn ${tone === "dark" ? "btn-mint" : "btn-primary"} waitlist-submit`} disabled={pending}>
-        {pending ? "Saving your spot…" : "Get early access"}
+        {pending ? "Saving your spot…" : sendCheckUp ? "Send me my check-up" : "Get early access"}
       </button>
       <p className="waitlist-fine">
         We’ll only use your email to tell you when Reviewiro is ready for you. See our{" "}

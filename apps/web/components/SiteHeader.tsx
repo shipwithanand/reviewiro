@@ -5,6 +5,7 @@ import { earlyAccessHref } from "@/lib/site";
 const links = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/check-up", label: "Free check-up" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

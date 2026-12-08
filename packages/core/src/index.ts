@@ -6,3 +6,4 @@ export * from "./industries";
 export * from "./rule-labels";
 export * from "./safe-version";
 export { WORD_RULES, type Severity, type WordRule } from "./rules";
+export * from "./check-up";

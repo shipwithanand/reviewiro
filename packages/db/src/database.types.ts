@@ -14,6 +14,27 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      check_up_usage: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string | null
+          kind: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          ip_hash?: string | null
+          kind: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          ip_hash?: string | null
+          kind?: string
+        }
+        Relationships: []
+      }
       approval_tokens: {
         Row: {
           approval_id: string
@@ -612,6 +633,8 @@ export type Database = {
           email: string
           id: string
           ip_hash: string | null
+          place_id: string | null
+          recheck_requested: boolean
           source: string | null
         }
         Insert: {
@@ -621,6 +644,8 @@ export type Database = {
           email: string
           id?: string
           ip_hash?: string | null
+          place_id?: string | null
+          recheck_requested?: boolean
           source?: string | null
         }
         Update: {
@@ -630,6 +655,8 @@ export type Database = {
           email?: string
           id?: string
           ip_hash?: string | null
+          place_id?: string | null
+          recheck_requested?: boolean
           source?: string | null
         }
         Relationships: []

@@ -4,6 +4,7 @@
  */
 
 import { INDUSTRIES, type Industry } from "@reviewiro/core";
+import { isPlaceId } from "@reviewiro/google";
 import { normalizeEmail } from "../onboarding/forms";
 import { HONEYPOT_FIELD, WAITLIST_SOURCES, type WaitlistSource } from "./constants";
 
@@ -14,6 +15,10 @@ export interface WaitlistInput {
   businessName: string | null;
   businessType: Industry | null;
   source: WaitlistSource;
+  /** From the free check-up: the Google place ID of the business checked (IDs are all we keep). */
+  placeId?: string | null;
+  /** From the free check-up: send a link to check again in 30 days. */
+  recheckRequested?: boolean;
 }
 
 export type WaitlistField = "email" | "businessName" | "businessType";
@@ -47,6 +52,7 @@ export function parseWaitlistForm(form: FormData): ParsedWaitlist {
   if (!email || errors.businessName || errors.businessType) return { ok: false, errors };
 
   const source = text(form, "source");
+  const placeId = text(form, "placeId");
   return {
     ok: true,
     value: {
@@ -54,6 +60,8 @@ export function parseWaitlistForm(form: FormData): ParsedWaitlist {
       businessName: businessName || null,
       businessType: businessType && isIndustry(businessType) ? businessType : null,
       source: (WAITLIST_SOURCES as readonly string[]).includes(source) ? (source as WaitlistSource) : "early-access",
+      placeId: isPlaceId(placeId) ? placeId : null,
+      recheckRequested: isPlaceId(placeId) && text(form, "recheck") === "yes",
     },
   };
 }

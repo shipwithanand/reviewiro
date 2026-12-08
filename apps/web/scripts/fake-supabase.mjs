@@ -37,6 +37,7 @@ const tables = {
   posted_replies: [],
   audit_log: [],
   waitlist: [],
+  check_up_usage: [],
 };
 const organizations = { get: (id) => tables.organizations.find((o) => o.id === id) };
 
@@ -231,7 +232,9 @@ function withDefaults(table, row) {
   if (table === "waitlist") {
     delete base.updated_at;
     base.business_name ??= null, base.business_type ??= null, base.source ??= null, base.ip_hash ??= null;
+    base.place_id ??= null, base.recheck_requested ??= false;
   }
+  if (table === "check_up_usage") delete base.updated_at, base.ip_hash ??= null;
   return base;
 }
 
@@ -340,6 +343,13 @@ async function handleRest(req, res, url) {
   const rows = tables[table];
   if (!rows) return send(res, 404, { message: `fake-supabase: no table ${table}` });
   const where = parseFilters(url);
+
+  if (req.method === "HEAD") {
+    // select(..., { count: "exact", head: true })
+    const n = rows.filter((r) => matchesAll(r, where)).length;
+    res.writeHead(200, { "content-range": n === 0 ? "*/0" : `0-${n - 1}/${n}` });
+    return res.end();
+  }
 
   if (req.method === "GET") {
     return reply(req, res, sortAndLimit(rows.filter((r) => matchesAll(r, where)), url).map((r) => computed(table, r)));
