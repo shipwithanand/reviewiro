@@ -245,3 +245,23 @@
   .cu-vs-grid { grid-template-columns: repeat(3, 1fr); }
 }
 .cu-tally a.cu-tally-zero { opacity: 0.5; }
+
+/* Light score card (Anand preferred the earlier light style, 2026-12-07) */
+.cu .cu-hero { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(18, 48, 43, 0.04), 0 8px 24px rgba(18, 48, 43, 0.05); }
+.cu .cu-hero::after { background: radial-gradient(circle, rgba(95, 211, 180, 0.14), rgba(95, 211, 180, 0) 70%); }
+.cu .cu-hero .cu-ring-num { font-size: 44px; }
+.cu .cu-hero .cu-ring-num small { font-size: 20px; }
+.cu .cu-hero-good .cu-hero-level { color: var(--teal); }
+.cu .cu-hero-worth .cu-hero-level { color: var(--warn); }
+.cu .cu-hero-fix .cu-hero-level { color: var(--risk); }
+.cu .cu-hero-headline { color: var(--ink); }
+.cu .cu-hero-sub { color: var(--ink-muted); }
+.cu .cu-tally a { border: 1px solid transparent; font-weight: 600; }
+.cu .cu-tally-fix { background: var(--risk-bg); color: var(--risk); }
+.cu .cu-tally-worth { background: var(--warn-bg); color: var(--warn); }
+.cu .cu-tally-good { background: var(--tint); color: var(--teal); border-color: var(--tint-border) !important; }
+.cu .cu-tally b { color: inherit; }
+.cu .cu-tally a:hover { filter: brightness(0.97); }
+.cu .cu-hero .cu-bar-good { background: var(--teal); }
+.cu .cu-tally a.cu-tally-zero { opacity: 0.55; }
+.cu .cu-hero-note { border-top-color: var(--line); color: var(--ink-muted); }

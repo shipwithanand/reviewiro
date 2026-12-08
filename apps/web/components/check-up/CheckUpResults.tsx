@@ -62,7 +62,7 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
       </header>
 
       <section className={`cu-hero cu-hero-${tone}`} aria-label="Your score">
-        <ScoreRing score={score} dark />
+        <ScoreRing score={score} />
         <div className="cu-hero-text">
           <p className="cu-hero-level">{level}</p>
           <h2 className="cu-hero-headline">{headline}</h2>
@@ -70,7 +70,7 @@ export function CheckUpResults({ view }: { view: CheckUpView }) {
           <ul className="cu-tally" aria-label="Checks by grade">
             {groups.map((g) => (
               <li key={g}>
-                <a href={`#${g}`} className={counts[g] === 0 ? "cu-tally-zero" : undefined}>
+                <a href={`#${g}`} className={`cu-tally-${g}${counts[g] === 0 ? " cu-tally-zero" : ""}`}>
                   <span className={`cu-tally-dot cu-bar-${g}`} aria-hidden="true" />
                   <b>{counts[g]}</b> {GRADE_LABEL[g].toLowerCase()}
                 </a>

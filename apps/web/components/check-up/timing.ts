@@ -7,7 +7,7 @@
  */
 
 /** Results never show before this long after the owner pressed the button. */
-export const MIN_CHECK_MS = 5000;
+export const MIN_CHECK_MS = 7000;
 
 const KEY = "reviewiro-check-up-start";
 
