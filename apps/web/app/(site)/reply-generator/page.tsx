@@ -5,6 +5,10 @@ import { replyModelFromEnv } from "@/lib/reply-generator/config";
 import { earlyAccessHref } from "@/lib/site";
 import "@/components/reply-generator/reply-generator.css";
 
+// Render per request, so turning the tool on is just adding the env vars
+// (a static page would keep whatever the keys were at build time).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Free AI review reply generator",
   description:
