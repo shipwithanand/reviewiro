@@ -57,4 +57,25 @@ describe("takeUsage", () => {
     expect(await takeUsage(store, "check", "ip-a", limits)).toEqual({ ok: false, reason: "visitor-day" });
     expect(await takeUsage(store, "check", "ip-b", limits)).toEqual({ ok: true });
   });
+
+  it("check-ups and review pulls share one Google budget", async () => {
+    const store = memoryUsageStore();
+    const limits = { sitePerDay: 100, sitePerMonth: 2 };
+    expect(await takeUsage(store, "check", "ip-a", limits)).toEqual({ ok: true });
+    expect(await takeUsage(store, "reviews", "ip-b", limits)).toEqual({ ok: true });
+    expect(await takeUsage(store, "check", "ip-c", limits)).toEqual({ ok: false, reason: "month" });
+    expect(await takeUsage(store, "reviews", "ip-c", limits)).toEqual({ ok: false, reason: "month" });
+    // Reply drafts are Claude calls, counted on their own.
+    expect(await takeUsage(store, "reply", "ip-c", limits)).toEqual({ ok: true });
+  });
+
+  it("lets one visitor draft replies 10 times a day", async () => {
+    const store = memoryUsageStore();
+    const limits = { sitePerDay: 100, sitePerMonth: 100 };
+    for (let i = 0; i < 10; i++) {
+      store.rows.push({ kind: "reply", ipHash: "ip-a", at: new Date(Date.now() - (i + 1) * 2 * 3_600_000 + 60_000) });
+    }
+    expect(await takeUsage(store, "reply", "ip-a", limits)).toEqual({ ok: false, reason: "visitor-day" });
+    expect(await takeUsage(store, "reply", "ip-b", limits)).toEqual({ ok: true });
+  });
 });

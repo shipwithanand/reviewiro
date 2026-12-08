@@ -6,8 +6,8 @@ const links = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/check-up", label: "Free check-up" },
+  { href: "/reply-generator", label: "Reply generator" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
